@@ -71,7 +71,7 @@ function runBoot() {
       const li = document.createElement("li");
       li.className = `is-${colour}`;
       const chip = document.createElement("span");
-      chip.className = `chip is-${colour}`;
+      chip.className = "boot-id";
       chip.textContent = id;
       const msg = document.createElement("span");
       msg.className = "msg";
@@ -159,7 +159,7 @@ function setupScroll() {
   // fromTo, because the intro may still be fading the tagline in when this is created.
   if (q(".hero-tag")) gsap.fromTo(".hero-tag", { opacity: 1 }, { opacity: 0, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".hero-tag", start: "top 75%", end: "top 40%", scrub: true } });
 
-  // Statement: pinned, words light up as you scroll; <em> words go mint.
+  // Statement: pinned, words light up as you scroll; <em> words go coral.
   const statement = q("[data-words]");
   if (statement) {
     const frag = document.createDocumentFragment();
@@ -181,9 +181,9 @@ function setupScroll() {
       else addWords(node.textContent, node.tagName === "EM");
     });
     statement.replaceChildren(frag);
-    const ink = getComputedStyle(root).getPropertyValue("--ink").trim();
+    const ink = getComputedStyle(root).getPropertyValue("--text").trim();
     const accent = getComputedStyle(root).getPropertyValue("--accent").trim();
-    const tl = gsap.timeline({ scrollTrigger: { trigger: ".statement", start: "top top", end: "+=140%", pin: true, scrub: 0.5, anticipatePin: 1 } });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: ".statement", start: "top top", end: "+=120%", pin: true, scrub: 0.5, anticipatePin: 1 } });
     tl.fromTo(".statement .section-label", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0);
     spans.forEach((s, i) => tl.to(s, { color: "hot" in s.dataset ? accent : ink, duration: 0.6 }, 0.3 + i * 0.22));
     tl.fromTo(".statement-foot", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.2 }, ">-0.4");
@@ -209,31 +209,22 @@ function setupScroll() {
     gsap.from(el, { opacity: 0, y: 28, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 92%", once: true } });
   });
 
-  // Stack: the blocks grow in from the left, their tools follow.
+  // Stack: each row's discipline rule draws down, then its content settles in.
   qa("[data-block]").forEach((block, i) => {
     const tl = gsap.timeline({ scrollTrigger: { trigger: block, start: "top 90%", once: true } });
-    tl.from(block, { scaleX: 0.08, opacity: 0, duration: 1.1, ease: "power4.out", delay: i * 0.04 })
-      .from(qa(".block-main > *, .block-figure, .block-lead", block), { opacity: 0, y: 14, duration: 0.6, stagger: 0.06, ease: "power3.out" }, "-=0.55")
-      .from(qa(".block-tools li", block), { opacity: 0, y: 8, scale: 0.9, duration: 0.5, stagger: 0.04, ease: "back.out(2)" }, "-=0.5");
-    if (finePointer) {
-      const rx = gsap.quickTo(block, "rotationX", { duration: 0.5, ease: "power3" });
-      const ry = gsap.quickTo(block, "rotationY", { duration: 0.5, ease: "power3" });
-      gsap.set(block, { transformPerspective: 1200, transformOrigin: "center" });
-      block.addEventListener("pointermove", (e) => {
-        const r = block.getBoundingClientRect();
-        ry(((e.clientX - r.left) / r.width - 0.5) * 5);
-        rx(-((e.clientY - r.top) / r.height - 0.5) * 4);
-      }, { passive: true });
-      block.addEventListener("pointerleave", () => { rx(0); ry(0); });
-    }
+    tl.from(block, { opacity: 0, y: 20, duration: 0.9, ease: "power3.out", delay: i * 0.04 })
+      .from(qa(".block-rule", block), { scaleY: 0, duration: 0.7, ease: "power3.out" }, "<0.1")
+      .from(qa(".block-index, .block-main > *, .block-figure, .block-lead", block), { opacity: 0, y: 10, duration: 0.6, stagger: 0.06, ease: "power3.out" }, "<0.1")
+      .from(qa(".block-tools li", block), { opacity: 0, y: 6, duration: 0.5, stagger: 0.03, ease: "power3.out" }, "<0.15");
   });
 
   // Career rail draws as you pass.
   const rail = q("[data-rail-line]");
   if (rail) gsap.to(rail, { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".rail-wrap", start: "top 72%", end: "bottom 60%", scrub: true } });
 
-  // Contact title rises from the depth.
-  if (q(".contact-title")) gsap.from(".contact-title", { scale: 0.88, opacity: 0.2, transformOrigin: "left bottom", ease: "none", scrollTrigger: { trigger: ".contact", start: "top 90%", end: "top 30%", scrub: true } });
+  // Contact title settles in as the section arrives; the plum field slides in behind it.
+  if (q(".contact-title")) gsap.from(".contact-title", { scale: 0.94, opacity: 0.2, transformOrigin: "left bottom", ease: "none", scrollTrigger: { trigger: ".contact", start: "top 90%", end: "top 30%", scrub: true } });
+  if (q(".contact-wedge")) gsap.from(".contact-wedge", { xPercent: 18, opacity: 0, ease: "none", scrollTrigger: { trigger: ".contact", start: "top 85%", end: "top 25%", scrub: true } });
 }
 
 /* ---- Cursor & magnetic buttons -------------------------------------------------------- */
@@ -292,10 +283,14 @@ function setupPalette() {
     if (c.arg) li.dataset.arg = c.arg;
     li.dataset.keys = c.keys || "";
     if (c.cmd === "session") {
-      const chip = document.createElement("span");
-      chip.className = `chip is-${sessionColour[c.arg] || "mint"}`;
-      chip.textContent = c.arg;
-      li.append(chip);
+      li.classList.add(`is-${sessionColour[c.arg] || "accent"}`);
+      const mark = document.createElement("span");
+      mark.className = "pal-mark";
+      mark.setAttribute("aria-hidden", "true");
+      const id = document.createElement("span");
+      id.className = "pal-id";
+      id.textContent = c.arg;
+      li.append(mark, id);
     }
     const label = document.createElement("span");
     label.textContent = c.label;

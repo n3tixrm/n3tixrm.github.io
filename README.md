@@ -20,24 +20,32 @@ Links and contact-card details live in [`src/site.ts`](src/site.ts).
 
 ## Editing the words
 
-Everything the page says is in **[`public/content.js`](public/content.js)**: name and title, the statement, the tool stack (five colour-coded groups), the career path (grouped by employer, no dates), the links, the connect sequence, the command palette and the five console sessions in the hero. Edit that one file to change content; nothing in the styles or scripts needs to change.
+Everything the page says is in **[`public/content.js`](public/content.js)**: name and title, the statement, the tool stack (five discipline groups), the career path (grouped by employer, no dates), the links, the connect sequence, the command palette and the five console sessions in the hero. Edit that one file to change content; nothing in the styles or scripts needs to change.
 
 The same module is used twice:
 
 - The Worker imports it ([`src/render.ts`](src/render.ts)) and renders the stack, career path, statement, links and a completed first console session into the HTML on every request, so the page is complete and readable before any script runs (and for readers without JavaScript).
 - The browser imports it for the live console (`public/console.js`), the connect sequence and the command palette.
 
-A console session is a chip colour, a prompt and a list of steps; each step is a command (an array of plain strings and `[tokenClass, text]` pairs for syntax highlighting) and an output (`lines`, `kv`, `table`, `bars`, `donut`, `timeseries`, `json` or `progress`). The output kinds are documented at the top of the sessions in `content.js`. Keep sample numbers obviously small; the only real figure on the site is the 35,000+ managed ChromeOS devices.
+A console session is a discipline colour, a prompt and a list of steps; each step is a command (an array of plain strings and `[tokenClass, text]` pairs for syntax highlighting) and an output (`lines`, `kv`, `table`, `bars`, `donut`, `timeseries`, `json` or `progress`). The output kinds are documented at the top of the sessions in `content.js`. Keep sample numbers obviously small; the only real figure on the site is the 35,000+ managed ChromeOS devices.
+
+## Brand
+
+The site is the "Systems" identity. The brand pack in **[`brand/`](brand/)** is the source of truth: read [`brand/BRAND.md`](brand/BRAND.md) for the rules and [`brand/CLAUDE.md`](brand/CLAUDE.md) for the site brief; tokens are in [`brand/tokens/`](brand/tokens/), artwork in `brand/logos/`, `brand/icons/` and `brand/social/`, and the reusable "Built by RM" badges for other projects in `brand/badges/` (not used on this site).
+
+- **Colour:** aubergine `#1A0D24` canvas, plum `#513A64` rules, coral `#FF6B4A` for action and identity (highlighted words, the primary button, the active marker). Surfaces `#24172E` / `#30213B`, text `#F8F4F7`, muted `#BFB4C8`. The tokens are declared once at the top of `public/styles.css`, copied from `brand/tokens/brand.css`.
+- **Disciplines:** five colours, mapped by meaning and never used as filled cards: endpoint blue (`pwsh`, Endpoint & devices), M365 lavender (`kql`, Microsoft 365 core), identity green (`graph`, Identity & security), observability amber (`metrics`, Observability), automation pink (`gam`, Automation). They appear as edge rules, tab markers and underlines, mono labels and console syntax. Semantic success / warning / error colours are separate from brand coral; the 404 uses error, not coral.
+- **Type:** Space Grotesk for display, Inter for body and UI, JetBrains Mono for the console and technical labels. Self-hosted latin variable subsets from the `@fontsource-variable/*` packages live in `public/fonts/` with metric-matched local fallbacks (`size-adjust` / `ascent-override`) so text does not shift when the web fonts arrive; licences in [`public/fonts/OFL.txt`](public/fonts/OFL.txt).
+- **Geometry:** 6px radius, 1px borders, a 1200px measure, `clamp(20px, 4vw, 64px)` gutters. The monogram's diagonals recur as the coral cut on the hero divider, the angled top of the Stack band, the diamond markers, and the plum field behind the Contact section (the same composition as `brand/social/og.png`).
+- **Assets in use:** `public/brand/` holds only what the pages reference (`favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `og.png`, `symbol-dark.svg`); `public/favicon.ico` sits at the root for browsers that ask for it there. The header mark is the symbol's SVG paths inlined. To change artwork, update `brand/` and copy the file across.
 
 ## The front end
 
-A deep green-black canvas with five flat category colours (blue, mint, yellow, purple, red), always with dark text on colour. Each colour means one thing across the site: a console session, a stack group, a career employer, a section label.
-
-- **Hero:** a multi-session console. Five shells (`pwsh`, `kql`, `gam`, `graph`, `metrics`) take turns: a command types itself, the result animates in (Format-List, tables, bars, a donut, timecharts, a JSON tree, a counter), then the next session gets the floor. Tabs are a proper `tablist` (click or arrow keys) and the results introduce Ryan.
-- **Statement:** pinned, with a word-by-word scrub reveal; highlighted words in mint.
-- **Stack:** five filled blocks in descending widths, scroll-driven reveal with a slight tilt on hover.
-- **Career path:** employer-grouped rail with a drawn line; Netix Digital is the feature block.
-- **Contact:** a giant "Open to consulting." reveal and magnetic buttons.
+- **Hero:** a multi-session console on a plum-bordered surface. Five shells (`pwsh`, `kql`, `gam`, `graph`, `metrics`) take turns: a command types itself, the result animates in (Format-List, tables, bars, a donut, timecharts, a JSON tree, a counter), then the next session gets the floor. Tabs are a proper `tablist` (click or arrow keys), squared with a discipline-coloured underline, and the results introduce Ryan.
+- **About:** editorial two-column (index column, statement column), pinned with a word-by-word scrub reveal; highlighted words in coral.
+- **Stack:** an architectural ruled list, one row per discipline with a coloured edge rule, the tools as a slash-separated list and the one real figure on the right.
+- **Career path:** a thin timeline rule with diamond markers; the current employer's marker is coral.
+- **Contact:** "Open to consulting." with a coral primary action and understated secondary links, against a plum field carrying the monogram.
 - Also: a short, skippable connect sequence on the first visit of a session, a scroll progress rail, a ⌘K / Ctrl K / `/` command palette (which can also run a console session), a custom cursor on fine pointers, and a Conditional Access-styled 404.
 
 It is plain HTML, CSS and JavaScript with two vendored libraries (GSAP and Lenis); there is no build step.
@@ -49,6 +57,7 @@ It is plain HTML, CSS and JavaScript with two vendored libraries (GSAP and Lenis
 ## Project layout
 
 ```
+brand/             the Systems brand pack: rules, tokens, logos, icons, social images, badges
 public/            static site, deployed as-is
   index.html       the page (sections marked data-render are filled by the Worker)
   404.html         "Access blocked": a Conditional Access-style not-found page
@@ -57,12 +66,12 @@ public/            static site, deployed as-is
   styles.css       design tokens, layout, section styles, reduced-motion rules
   boot.js          runs before first paint: motion preference and connect-overlay flag
   app.js           choreography: connect sequence, hero intro, GSAP/ScrollTrigger scenes, palette, cursor
+  brand/           the brand assets the pages reference (favicon, touch icon, manifest icons, og.png, symbol)
+  favicon.ico      the legacy favicon at the root
   vendor/          GSAP 3.15 (core, ScrollTrigger, SplitText) and Lenis 1.3, see vendor/LICENSES.md
-  fonts/           self-hosted Inter Tight, Geist, Geist Mono (OFL)
-  og.png           social preview, rendered from scripts/og.html
+  fonts/           self-hosted Space Grotesk, Inter, JetBrains Mono (OFL)
 src/               the Worker (index.ts routes, render.ts content rendering, site.ts links and vCard)
 test/              Worker tests, run inside workerd via @cloudflare/vitest-pool-workers
-scripts/           source and renderer for og.png and apple-touch-icon.png
 wrangler.jsonc     Worker config, assets binding, custom domains, preview environment
 ```
 
@@ -75,8 +84,9 @@ npm install
 npm run dev        # http://localhost:8787
 npm run check      # type-check (includes public/content.js)
 npm test           # Worker tests in the Workers runtime
-npm run og         # re-render og.png and the touch icon (needs Chrome; set CHROME=/path if needed)
 ```
+
+The social image and icons come straight from the brand pack, so there is no image-rendering script any more. `playwright-core` is kept as a dev dependency for ad-hoc visual checks against `npm run dev`.
 
 ## Deploy
 
@@ -99,4 +109,4 @@ Until then, the Worker is still reachable on its `*.workers.dev` URL.
 
 ## Licence
 
-Code is MIT (see [LICENSE](LICENSE)). Fonts are under the SIL Open Font License; see [`public/fonts/OFL.txt`](public/fonts/OFL.txt). Vendored libraries keep their own licences; see [`public/vendor/LICENSES.md`](public/vendor/LICENSES.md).
+Code is MIT (see [LICENSE](LICENSE)). Fonts are under the SIL Open Font License; see [`public/fonts/OFL.txt`](public/fonts/OFL.txt). Vendored libraries keep their own licences; see [`public/vendor/LICENSES.md`](public/vendor/LICENSES.md). The brand artwork in `brand/` is Ryan McDowell's.

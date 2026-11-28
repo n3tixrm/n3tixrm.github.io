@@ -24,21 +24,23 @@ function statementFoot(): string {
   return statement.foot.map((p) => `<p>${esc(p)}</p>`).join("");
 }
 
+/** The stack: one ruled row per discipline, with an edge rule in its colour. */
 function stackBlocks(): string {
   return stack
     .map((group, i) => {
       const tools = group.tools.map((t) => `<li>${esc(t)}</li>`).join("");
       const aside = group.figure
         ? `<p class="block-figure"><b>${esc(group.figure.value)}</b><span>${esc(group.figure.label)}</span></p>`
-        : `<p class="block-lead" aria-hidden="true">${esc(group.lead ?? "")}</p>`;
+        : `<p class="block-lead mono" aria-hidden="true">${esc(group.lead ?? "")}</p>`;
       const note = group.note ? `<p class="block-note">${esc(group.note)}</p>` : "";
       return `<li class="block is-${group.colour}" data-block>
+        <span class="block-rule" aria-hidden="true"></span>
+        <p class="block-index mono">0${i + 1}</p>
         <div class="block-main">
-          <p class="block-index mono">0${i + 1}</p>
           <h3 class="block-title">${esc(group.title)}</h3>
           ${note}
-          <ul class="block-tools" aria-label="Tools">${tools}</ul>
         </div>
+        <ul class="block-tools" aria-label="Tools">${tools}</ul>
         ${aside}
       </li>`;
     })
@@ -59,12 +61,12 @@ function careerRail(): string {
           </li>`,
         )
         .join("");
-      const cta = employer.feature
-        ? `<a class="btn btn-dark" href="${esc(employer.href ?? "/")}" rel="noopener" data-magnetic data-cursor="Visit"><span>${esc(
-            (employer.href ?? "").replace(/^https?:\/\//, ""),
+      const cta = employer.current && employer.href
+        ? `<a class="btn" href="${esc(employer.href)}" rel="noopener" data-magnetic data-cursor="Visit"><span>${esc(
+            employer.href.replace(/^https?:\/\//, ""),
           )}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`
         : "";
-      return `<li class="employer is-${employer.colour} ${employer.feature ? "is-feature" : ""}" data-reveal>
+      return `<li class="employer${employer.current ? " is-current" : ""}" data-reveal>
         <div class="employer-head">
           <span class="employer-dot" aria-hidden="true"></span>
           <h3 class="employer-name">${name}</h3>

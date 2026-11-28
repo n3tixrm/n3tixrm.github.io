@@ -34,8 +34,8 @@ describe("homepage", () => {
 
   it("renders the content module into the page", async () => {
     const html = await (await get("/")).text();
-    // Stack: five colour blocks with their tools and the one real figure.
-    expect(html.match(/<li class="block is-(blue|mint|purple|red|yellow)"/g)?.length).toBe(5);
+    // Stack: five discipline rows with their tools and the one real figure.
+    expect(html.match(/<li class="block is-(endpoint|m365|identity|observability|automation)"/g)?.length).toBe(5);
     expect(html).toContain("Microsoft Intune");
     expect(html).toContain("SentinelOne");
     expect(html).toContain("35,000+");
@@ -48,8 +48,26 @@ describe("homepage", () => {
     expect(html).toContain('href="/ryan-mcdowell.vcf" download');
     expect(html).toContain("Connect-MgGraph");
     expect(html).toContain('<span class="t-kv-v">Modern Workplace Architect</span>');
-    // Console tabs form a tablist.
+    // Console tabs form a tablist, one per discipline.
     expect(html.match(/role="tab"/g)?.length).toBe(5);
+    for (const d of ["endpoint", "m365", "automation", "identity", "observability"]) {
+      expect(html).toMatch(new RegExp(`<button class="tab is-${d}( is-active)?" role="tab"`));
+    }
+  });
+
+  it("carries the Systems brand metadata", async () => {
+    const html = await (await get("/")).text();
+    expect(html).toContain('<meta name="theme-color" content="#1A0D24">');
+    expect(html).toContain('<meta property="og:image" content="https://mcdowell.dev/brand/og.png">');
+    expect(html).toContain('<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">');
+    expect(html).toContain('<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">');
+    expect(html).toContain('"image": "https://mcdowell.dev/brand/og.png"');
+    // The RM monogram is the header mark on every page.
+    for (const path of ["/", "/does-not-exist"]) {
+      const page = await (await get(path, { headers: { "Sec-Fetch-Mode": "navigate" } })).text();
+      expect(page).toContain('<svg class="brand-mark"');
+      expect(page).not.toContain("mark-shield");
+    }
   });
 
   it("keeps every page free of inline scripts and styles, so the CSP holds", async () => {
@@ -70,11 +88,61 @@ describe("homepage", () => {
 });
 
 describe("static assets", () => {
-  it("caches fonts immutably", async () => {
-    const res = await get("/fonts/inter-tight-latin-wght-normal.woff2");
+  it.each([
+    "/fonts/space-grotesk-latin-wght-normal.woff2",
+    "/fonts/inter-latin-wght-normal.woff2",
+    "/fonts/jetbrains-mono-latin-wght-normal.woff2",
+  ])("serves %s with an immutable cache", async (path) => {
+    const res = await get(path);
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toContain("immutable");
     await res.arrayBuffer();
+  });
+
+  it("serves every brand asset the page references", async () => {
+    const html = await (await get("/")).text();
+    const referenced = new Set<string>();
+    for (const m of html.matchAll(/(?:href|src|content)="(?:https:\/\/mcdowell\.dev)?(\/(?:brand\/[^"?]+|favicon\.ico|site\.webmanifest|fonts\/[^"?]+))/g)) {
+      referenced.add(m[1] ?? "");
+    }
+    expect([...referenced].sort()).toEqual([
+      "/brand/apple-touch-icon.png",
+      "/brand/favicon.svg",
+      "/brand/og.png",
+      "/brand/symbol-dark.svg",
+      "/favicon.ico",
+      "/fonts/inter-latin-wght-normal.woff2",
+      "/fonts/jetbrains-mono-latin-wght-normal.woff2",
+      "/fonts/space-grotesk-latin-wght-normal.woff2",
+      "/site.webmanifest",
+    ]);
+    for (const path of referenced) {
+      const res = await get(path);
+      expect(res.status, path).toBe(200);
+      await res.arrayBuffer();
+    }
+  });
+
+  it("serves a manifest whose icons resolve and use the brand colours", async () => {
+    const res = await get("/site.webmanifest");
+    expect(res.status).toBe(200);
+    const manifest = (await res.json()) as { theme_color: string; background_color: string; icons: { src: string; sizes: string }[] };
+    expect(manifest.theme_color).toBe("#1A0D24");
+    expect(manifest.background_color).toBe("#1A0D24");
+    expect(manifest.icons.map((i) => i.sizes)).toEqual(["any", "192x192", "512x512"]);
+    for (const icon of manifest.icons) {
+      const iconRes = await get(icon.src);
+      expect(iconRes.status, icon.src).toBe(200);
+      await iconRes.arrayBuffer();
+    }
+  });
+
+  it("no longer serves the pre-rebrand assets", async () => {
+    for (const path of ["/og.png", "/favicon.svg", "/apple-touch-icon.png", "/fonts/geist-latin-wght-normal.woff2"]) {
+      const res = await get(path);
+      expect(res.status, path).toBe(404);
+      await res.arrayBuffer();
+    }
   });
 
   it("caches versioned vendor scripts immutably", async () => {

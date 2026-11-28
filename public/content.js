@@ -5,12 +5,14 @@
 // and moves. Keep it free of dates and of numbers that read as achievements:
 // the only real figure is the 35,000+ managed ChromeOS devices.
 
-/* ---- Palette roles (each colour is a category, used consistently) ---------- */
-// blue   → endpoint & devices, the pwsh session
-// mint   → Microsoft 365 core, the kql session, links and highlighted words
-// yellow → automation, the gam session
-// purple → identity & security, the graph session
-// red    → observability, the metrics session
+/* ---- Discipline colours (brand/tokens/brand.css; mapped by meaning) ---------- */
+// endpoint      → Endpoint & devices, the pwsh session      (endpoint blue)
+// m365          → Microsoft 365 core, the kql session        (M365 lavender)
+// identity      → Identity & security, the graph session    (identity green)
+// observability → Observability, the metrics session        (observability amber)
+// automation    → Automation, the gam session                (automation pink)
+// Coral (the brand accent) is for action and identity: highlighted words, the
+// primary button, the active marker, the connect sequence's edge line.
 
 export const person = {
   name: "Ryan McDowell",
@@ -35,7 +37,7 @@ export const links = [
 ];
 
 /* ---- Statement -------------------------------------------------------------- */
-// Words wrapped in *asterisks* are highlighted in mint.
+// Words wrapped in *asterisks* are highlighted in coral.
 export const statement = {
   text: "I build modern workplaces that are *secure by design*: Microsoft first, *Google* when it fits, and measured end to end.",
   foot: [
@@ -44,11 +46,11 @@ export const statement = {
   ],
 };
 
-/* ---- Tool stack (one block per colour) ------------------------------------- */
+/* ---- Tool stack (one row per discipline) ------------------------------------ */
 export const stack = [
   {
     id: "endpoint",
-    colour: "blue",
+    colour: "endpoint",
     title: "Endpoint & devices",
     tools: ["Microsoft Intune", "Windows Autopilot", "ChromeOS", "Google Workspace", "Networking"],
     // The one real figure on the site.
@@ -56,7 +58,7 @@ export const stack = [
   },
   {
     id: "m365",
-    colour: "mint",
+    colour: "m365",
     title: "Microsoft 365 core",
     tools: ["Exchange Online", "Teams", "SharePoint", "Azure"],
     lead: "M365",
@@ -64,21 +66,21 @@ export const stack = [
   },
   {
     id: "identity",
-    colour: "purple",
+    colour: "identity",
     title: "Identity & security",
     tools: ["Entra ID", "Conditional Access", "SSO", "Zero trust", "SentinelOne"],
     lead: "Entra",
   },
   {
     id: "observability",
-    colour: "red",
+    colour: "observability",
     title: "Observability",
     tools: ["Grafana", "Datadog", "Log Analytics", "KQL"],
     lead: "Grafana",
   },
   {
     id: "automation",
-    colour: "yellow",
+    colour: "automation",
     title: "Automation",
     tools: ["PowerShell", "Microsoft Graph API", "Logic Apps"],
     lead: "pwsh",
@@ -86,12 +88,12 @@ export const stack = [
 ];
 
 /* ---- Career path (most recent first, grouped by employer, no dates) ---------- */
+// `current` marks the present employer: a coral marker on the timeline and a link.
 export const career = [
   {
     employer: "Netix Digital",
     href: "https://netix.digital",
-    colour: "mint",
-    feature: true,
+    current: true,
     roles: [
       {
         title: "Founder & Director",
@@ -101,7 +103,6 @@ export const career = [
   },
   {
     employer: "NEXT Retail",
-    colour: "purple",
     roles: [
       {
         title: "Cyber Security Architect",
@@ -117,16 +118,16 @@ export const career = [
 
 /* ---- Boot sequence (connects the sessions) ---------------------------------- */
 export const boot = [
-  { id: "pwsh", colour: "blue", text: "Connect-MgGraph" },
-  { id: "kql", colour: "mint", text: "workspace" },
-  { id: "gam", colour: "yellow", text: "customer" },
-  { id: "graph", colour: "purple", text: "token" },
-  { id: "metrics", colour: "red", text: "datasource" },
-  { id: "edge", colour: "mint", text: "{colo}" }, // {colo} is replaced with the Cloudflare location
+  { id: "pwsh", colour: "endpoint", text: "Connect-MgGraph" },
+  { id: "kql", colour: "m365", text: "workspace" },
+  { id: "gam", colour: "automation", text: "customer" },
+  { id: "graph", colour: "identity", text: "token" },
+  { id: "metrics", colour: "observability", text: "datasource" },
+  { id: "edge", colour: "accent", text: "{colo}" }, // {colo} is replaced with the Cloudflare location
 ];
 
 /* ---- Console sessions --------------------------------------------------------
-   Each session has a chip colour, a prompt and a list of steps. A step types a
+   Each session has a discipline colour, a prompt and a list of steps. A step types a
    command (an array of plain strings and [tokenClass, text] pairs) and then
    renders an output. Token classes: cmd, param, str, op, kw, fn, num, var, url,
    method, path, comment, type, prop.
@@ -145,7 +146,7 @@ export const boot = [
 export const sessions = [
   {
     id: "pwsh",
-    colour: "blue",
+    colour: "endpoint",
     label: "pwsh",
     title: "Microsoft Graph PowerShell",
     prompt: [["path", "PS C:\\>"]],
@@ -183,7 +184,7 @@ export const sessions = [
   },
   {
     id: "kql",
-    colour: "mint",
+    colour: "m365",
     label: "kql",
     title: "Log Analytics",
     prompt: [["path", "la-workspace"], ["op", ">"]],
@@ -230,7 +231,7 @@ export const sessions = [
   },
   {
     id: "gam",
-    colour: "yellow",
+    colour: "automation",
     label: "gam",
     title: "Google Workspace admin",
     prompt: [["path", "ryan@admin"], ":", ["path", "~"], ["op", "$"]],
@@ -266,7 +267,7 @@ export const sessions = [
   },
   {
     id: "graph",
-    colour: "purple",
+    colour: "identity",
     label: "graph",
     title: "Microsoft Graph API",
     prompt: [["path", "graph"], ["op", "❯"]],
@@ -308,7 +309,7 @@ export const sessions = [
   },
   {
     id: "metrics",
-    colour: "red",
+    colour: "observability",
     label: "metrics",
     title: "Observability",
     prompt: [["path", "datadog"], ["op", "❯"]],

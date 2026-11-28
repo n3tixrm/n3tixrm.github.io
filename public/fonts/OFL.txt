@@ -1,10 +1,16 @@
 Fonts in this directory are licensed under the SIL Open Font License 1.1.
+They are the latin, variable-weight woff2 subsets from the Fontsource packages
+@fontsource-variable/space-grotesk, @fontsource-variable/inter and
+@fontsource-variable/jetbrains-mono.
 
-== Inter Tight (inter-tight-latin-wght-normal.woff2) ==
-Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)
+== Space Grotesk (space-grotesk-latin-wght-normal.woff2) ==
+Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
 
-== Geist / Geist Mono (geist-latin-wght-normal.woff2, geist-mono-latin-wght-normal.woff2) ==
-Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font) Geist-Italic[wght].ttf: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)
+== Inter (inter-latin-wght-normal.woff2) ==
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+== JetBrains Mono (jetbrains-mono-latin-wght-normal.woff2) ==
+Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
