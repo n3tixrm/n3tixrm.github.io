@@ -35,7 +35,7 @@ The site is the "Systems" identity. The brand pack in **[`brand/`](brand/)** is 
 
 - **Colour:** aubergine `#1A0D24` canvas, plum `#513A64` rules, coral `#FF6B4A` for action and identity (highlighted words, the primary button, the active marker). Surfaces `#24172E` / `#30213B`, text `#F8F4F7`, muted `#BFB4C8`. The tokens are declared once at the top of `public/styles.css`, copied from `brand/tokens/brand.css`.
 - **Disciplines:** five colours, mapped by meaning and never used as filled cards: endpoint blue (`pwsh`, Endpoint & devices), M365 lavender (`kql`, Microsoft 365 core), identity green (`graph`, Identity & security), observability amber (`metrics`, Observability), automation pink (`gam`, Automation). They appear as edge rules, tab markers and underlines, mono labels and console syntax. Semantic success / warning / error colours are separate from brand coral; the 404 uses error, not coral.
-- **Type:** Space Grotesk for display, Inter for body and UI, JetBrains Mono for the console and technical labels. Self-hosted latin variable subsets from the `@fontsource-variable/*` packages live in `public/fonts/` with metric-matched local fallbacks (`size-adjust` / `ascent-override`) so text does not shift when the web fonts arrive; licences in [`public/fonts/OFL.txt`](public/fonts/OFL.txt).
+- **Type:** Space Grotesk for display, Inter for body and UI, JetBrains Mono for the console and technical labels. Self-hosted latin variable subsets (taken from the `@fontsource-variable/*` 5.3.0 packages) live in `public/fonts/` with metric-matched local fallbacks (`size-adjust` / `ascent-override`) so text does not shift when the web fonts arrive; licences in [`public/fonts/OFL.txt`](public/fonts/OFL.txt).
 - **Geometry:** 6px radius, 1px borders, a 1200px measure, `clamp(20px, 4vw, 64px)` gutters. The monogram's diagonals recur as the coral cut on the hero divider, the angled top of the Stack band, the diamond markers, and the plum field behind the Contact section (the same composition as `brand/social/og.png`).
 - **Assets in use:** `public/brand/` holds only what the pages reference (`favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `og.png`, `symbol-dark.svg`); `public/favicon.ico` sits at the root for browsers that ask for it there. The header mark is the symbol's SVG paths inlined. To change artwork, update `brand/` and copy the file across.
 
@@ -48,7 +48,9 @@ The site is the "Systems" identity. The brand pack in **[`brand/`](brand/)** is 
 - **Contact:** "Open to consulting." with a short list of what a conversation is usually about, a coral primary action (a LinkedIn message) and understated secondary links, against a plum field carrying the monogram.
 - Also: a connect sequence of about a second that plays once per device (never on Save-Data or 2G/3G connections, skippable with any key), a scroll progress rail, a ⌘K / Ctrl K / `/` command palette (which can also run a console session), a small dot-and-ring cursor on fine pointers, a bottom-sheet menu on phones, and a Conditional Access-styled 404.
 
-It is plain HTML, CSS and JavaScript with two vendored libraries (GSAP and Lenis); there is no build step.
+It is plain HTML, CSS and JavaScript with two vendored libraries (GSAP and Lenis); there is no build step. Lenis is fetched only on fine-pointer devices with motion on, and the 404 page loads no script at all.
+
+Also built in: a Pause / Play / Replay control on the console (each session takes one turn, then it rests), a print stylesheet (light, no chrome, links spelled out), forced-colours support for Windows high contrast, and graceful fallbacks if the animation library or the content module fails to load (the page drops to its static form).
 
 - `prefers-reduced-motion` (or the footer's **Motion** toggle, stored in `localStorage`) turns off the connect sequence, smooth scrolling, scroll choreography, the cursor and all looping animation. The console shows every session completed; tabs still switch between them. The toggle applies live, without a reload: the scroll scenes are built inside one `gsap.context()` that is reverted and rebuilt.
 - Everything reads without JavaScript; JS only adds motion and the palette.
@@ -105,7 +107,7 @@ Without them, the deploy job is skipped and leaves a notice. To deploy by hand, 
 2. The existing GitHub Pages `A`/`CNAME` records for `mcdowell.dev` and `www` are deleted, because custom domains can't take over a hostname that already has a record.
 3. GitHub Pages is turned off for this repository (**Settings → Pages**), so it stops serving the old site.
 
-Until then, the Worker is still reachable on its `*.workers.dev` URL.
+Production answers only on the custom domains (`workers_dev` is off); the `preview` environment is the one on `*.workers.dev`.
 
 ## Licence
 

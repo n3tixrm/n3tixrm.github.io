@@ -1,4 +1,4 @@
-import { exports } from "cloudflare:workers";
+import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 
 const BASE = "https://mcdowell.dev";
@@ -182,6 +182,13 @@ describe("routing", () => {
     expect(res.headers.get("Location")).toBe(location);
   });
 
+  it.each(["/constructor", "/__proto__", "/toString", "/hasOwnProperty"])("does not treat %s as a short link", async (path) => {
+    const res = await get(path, { headers: { "Sec-Fetch-Mode": "navigate" } });
+    expect(res.status).toBe(404);
+    expect(res.headers.has("Location")).toBe(false);
+    await res.text();
+  });
+
   it("redirects www to the apex, keeping path and query", async () => {
     const res = await exports.default.fetch(
       new Request("https://www.mcdowell.dev/some/path?x=1", { redirect: "manual" }),
@@ -211,7 +218,33 @@ describe("routing", () => {
   });
 });
 
+describe("content rendering", () => {
+  it("has a renderer for every data-render slot, and a slot for every renderer", async () => {
+    const { RENDERERS } = await import("../src/render");
+    const source = await (await env.ASSETS.fetch(new Request(`${BASE}/`))).text();
+    const slots = new Set([...source.matchAll(/data-render="([^"]+)"/g)].map((m) => m[1]));
+    expect([...slots].sort()).toEqual(Object.keys(RENDERERS).sort());
+  });
+
+  it("ships valid Person structured data", async () => {
+    const html = await (await get("/")).text();
+    const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+    const data = JSON.parse(json ?? "null") as Record<string, unknown>;
+    expect(data["@type"]).toBe("Person");
+    expect(data.givenName).toBe("Ryan");
+    expect(data.familyName).toBe("McDowell");
+    expect(data.sameAs).toContain("https://www.linkedin.com/in/rynm/");
+  });
+});
+
 describe("contact card", () => {
+  it("sends headers but no body for HEAD", async () => {
+    const res = await get("/vcard", { method: "HEAD" });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toBe("text/vcard; charset=utf-8");
+    expect(await res.text()).toBe("");
+  });
+
   it.each(["/vcard", "/ryan-mcdowell.vcf"])("serves a vCard at %s", async (path) => {
     const res = await get(path);
     expect(res.status).toBe(200);

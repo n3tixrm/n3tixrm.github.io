@@ -13,7 +13,9 @@ if (hasGsap) gsap.registerPlugin(ScrollTrigger, ...(typeof SplitText !== "undefi
 
 // Whether motion is on. boot.js set the initial value before first paint; the
 // footer toggle and the command palette flip it live through setMotion().
-let motion = !root.classList.contains("reduce");
+// Without GSAP (blocked or failed to load) the page stays in its static form.
+let motion = hasGsap && !root.classList.contains("reduce");
+if (!hasGsap) root.classList.add("no-gsap");
 
 /* ---- Toast ----------------------------------------------------------------- */
 const toastEl = q(".toast");
@@ -27,10 +29,24 @@ function toast(message) {
 }
 
 /* ---- Smooth scroll (Lenis) --------------------------------------------------- */
+// Lenis is only fetched where it is used: fine pointers, with motion on.
 let lenis = null;
+let lenisLoading = null;
 const lenisTick = (t) => lenis?.raf(t * 1000);
-function startLenis() {
-  if (lenis || !(hasGsap && typeof Lenis !== "undefined" && finePointer)) return;
+function loadLenis() {
+  if (typeof Lenis !== "undefined") return Promise.resolve();
+  lenisLoading ??= new Promise((resolve) => {
+    const s = document.createElement("script");
+    s.src = "/vendor/lenis-1.3.26.min.js";
+    s.onload = s.onerror = () => resolve();
+    document.head.append(s);
+  });
+  return lenisLoading;
+}
+async function startLenis() {
+  if (lenis || !(hasGsap && finePointer)) return;
+  await loadLenis();
+  if (lenis || !motion || typeof Lenis === "undefined") return;
   lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 1, smoothWheel: true });
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add(lenisTick);
@@ -49,6 +65,8 @@ function scrollToTarget(target) {
   else el.scrollIntoView({ behavior: motion ? "smooth" : "auto", block: "start" });
 }
 qa('a[href^="#"]').forEach((a) => {
+  // The skip link keeps its native behaviour, which also moves keyboard focus.
+  if (a.classList.contains("skip")) return;
   a.addEventListener("click", (e) => {
     const id = a.getAttribute("href");
     if (!id || id === "#" || !q(id)) return;
@@ -64,7 +82,7 @@ function runBoot() {
     const boot = q("#boot");
     const list = q("#boot-lines");
     const bar = q(".boot-bar span");
-    if (!boot || !list || !root.classList.contains("is-booting")) { root.classList.remove("is-booting"); return resolve(false); }
+    if (!motion || !boot || !list || !root.classList.contains("is-booting")) { root.classList.remove("is-booting"); return resolve(false); }
 
     const colo = q('[data-edge="colo"]')?.textContent?.trim() || "the edge";
     list.replaceChildren();
@@ -92,7 +110,8 @@ function runBoot() {
       try { localStorage.setItem("booted", "1"); } catch {}
       window.removeEventListener("keydown", finish);
       boot.removeEventListener("click", finish);
-      const out = () => { root.classList.remove("is-booting"); resolve(true); };
+      // The hero is already painted under the overlay, so its own intro is skipped.
+      const out = () => { root.classList.add("intro-done"); root.classList.remove("is-booting"); resolve(true); };
       if (hasGsap) gsap.to(boot, { yPercent: -100, duration: 0.55, ease: "power4.inOut", onComplete: () => { out(); gsap.set(boot, { clearProps: "all" }); } });
       else out();
     };
@@ -113,25 +132,18 @@ let consoleCtl = null;
   const el = q("[data-console]");
   if (el) {
     // In motion mode the console waits for the connect sequence and hero intro.
-    try { consoleCtl = createConsole(el, SESSIONS, { motion, autostart: !motion }); } catch (err) { console.warn("Console disabled:", err); }
+    const pauseBtn = q("[data-console-pause]", el);
+    let state = "playing";
+    const onState = (next) => {
+      state = next;
+      if (pauseBtn) pauseBtn.textContent = { playing: "Pause", paused: "Play", idle: "Replay" }[next];
+    };
+    try { consoleCtl = createConsole(el, SESSIONS, { motion, autostart: !motion, onState }); } catch (err) { console.warn("Console disabled:", err); }
+    pauseBtn?.addEventListener("click", () => {
+      if (state === "idle") consoleCtl?.select(SESSIONS[0].id);
+      else consoleCtl?.setPaused(state === "playing");
+    });
   }
-}
-
-/* ---- Hero intro ------------------------------------------------------------------- */
-const heroBits = [q(".hero-head"), q(".console")].filter(Boolean);
-let introTl = null;
-if (motion && hasGsap && heroBits.length === 2) {
-  gsap.set(heroBits[0], { opacity: 0, y: 18 });
-  gsap.set(heroBits[1], { opacity: 0, y: 36, scale: 0.985 });
-}
-root.classList.remove("pending");
-
-async function heroIntro() {
-  if (!(motion && hasGsap && heroBits.length === 2)) return;
-  introTl = gsap.timeline({ defaults: { ease: "power4.out" } });
-  introTl.to(heroBits[0], { opacity: 1, y: 0, duration: 1 }, 0.05)
-    .to(heroBits[1], { opacity: 1, y: 0, scale: 1, duration: 1.2 }, 0.2);
-  await introTl.then();
 }
 
 /* ---- Scroll choreography -------------------------------------------------------- */
@@ -199,7 +211,9 @@ function buildScroll() {
       statement.replaceChildren(frag);
       const ink = getComputedStyle(root).getPropertyValue("--text").trim();
       const accent = getComputedStyle(root).getPropertyValue("--accent").trim();
-      const tl = gsap.timeline({ scrollTrigger: { trigger: ".statement", start: "top top", end: "+=70%", pin: true, scrub: 0.4, anticipatePin: 1 } });
+      // The scroll distance of the pin is reserved in CSS (.statement's bottom margin),
+      // so the layout is the same before and after this runs: no shift on deep links.
+      const tl = gsap.timeline({ scrollTrigger: { trigger: ".statement", start: "top top", end: "+=70%", pin: true, pinSpacing: false, scrub: 0.4, anticipatePin: 1 } });
       spans.forEach((s, i) => tl.to(s, { color: "hot" in s.dataset ? accent : ink, duration: 0.6 }, i * 0.2));
       tl.fromTo(".statement-foot", { opacity: 0.35, y: 16 }, { opacity: 1, y: 0, duration: 1 }, ">-0.6");
       tl.to({}, { duration: 0.4 });
@@ -266,8 +280,7 @@ function setMotion(on) {
   if (on === motion) return;
   motion = on;
   try { localStorage.setItem("motion", on ? "on" : "off"); } catch {}
-  // Finish anything mid-flight so nothing is left half-animated.
-  introTl?.progress(1);
+  root.classList.add("intro-done");
   if (hasGsap) gsap.set("[data-magnetic]", { clearProps: "transform" });
   teardownScroll();
   reflectMotion();
@@ -432,6 +445,13 @@ function setupPalette() {
 }
 
 /* ---- Go ------------------------------------------------------------------------------------ */
+// Keyboard focus should arrive instantly, not at the end of a smooth scroll.
+document.addEventListener("focusin", (e) => {
+  if (!lenis || !e.target.matches?.(":focus-visible")) return;
+  const r = e.target.getBoundingClientRect();
+  if (r.top < 72 || r.bottom > innerHeight - 8) lenis.scrollTo(e.target, { immediate: true, offset: -innerHeight / 3 });
+});
+
 (async () => {
   setupPalette();
   setupPointer();
@@ -439,9 +459,17 @@ function setupPalette() {
   await document.fonts?.ready;
   buildScroll();
   const booted = await runBoot();
-  if (booted && lenis) lenis.scrollTo(0, { immediate: true });
-  const intro = heroIntro();
-  setTimeout(() => consoleCtl?.start(), motion ? 350 : 0);
-  await intro;
   if (hasGsap) ScrollTrigger.refresh();
+  if (booted) {
+    // The overlay held the page at the top; honour a deep link now that it has gone.
+    let target = null;
+    try { target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; } catch {}
+    if (target) {
+      if (lenis) lenis.scrollTo(target, { immediate: true });
+      else target.scrollIntoView({ behavior: "instant" });
+    }
+  }
+  // The hero's intro is a CSS animation (see styles.css), so first paint never waits on this file.
+  setTimeout(() => root.classList.add("intro-done"), 1600);
+  setTimeout(() => consoleCtl?.start(), motion ? 350 : 0);
 })();

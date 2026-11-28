@@ -3,7 +3,8 @@
 // then the next session gets the floor. No dependencies; colours come from
 // CSS (the panel's `is-<colour>` class sets --c) so charts use currentColor.
 //
-// createConsole(root, sessions, { motion }) -> { start(), select(id), setMotion(on), pause(), resume(), destroy() }
+// createConsole(root, sessions, { motion, onState }) -> { start(), select(id), setMotion(on), setPaused(on), destroy() }
+// onState receives "playing", "paused" or "idle" (every session has had its turn).
 
 const SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏";
 
@@ -20,7 +21,7 @@ const svgEl = (tag, attrs = {}) => {
 };
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
-export function createConsole(root, sessions, { motion = true, autostart = true } = {}) {
+export function createConsole(root, sessions, { motion = true, autostart = true, onState = () => {} } = {}) {
   const tabs = Array.from(root.querySelectorAll("[role=tab]"));
   const panels = Array.from(root.querySelectorAll("[role=tabpanel]"));
   const titleEl = root.querySelector("[data-console-title]");
@@ -31,8 +32,11 @@ export function createConsole(root, sessions, { motion = true, autostart = true 
   let run = 0; // increments to cancel an in-flight playback
   let paused = false;
   let resumeWaiters = [];
-  let holdTimer = 0;
   let destroyed = false;
+  let userPaused = false;
+  let idle = false; // true once every session has played since the visitor last chose one
+  let autoTurns = 0;
+  const emit = () => onState(idle ? "idle" : userPaused ? "paused" : "playing");
 
   /* ---- pausable clock ------------------------------------------------------ */
   const whenResumed = () => (paused ? new Promise((r) => resumeWaiters.push(r)) : Promise.resolve());
@@ -161,7 +165,7 @@ export function createConsole(root, sessions, { motion = true, autostart = true 
     async table(out, body, token) {
       if (out.status) await renderers.lines({ lines: [{ text: `HTTP/1.1 ${out.status}`, cls: "ok" }] }, body, token);
       const table = el("div", `t-out t-table ${out.mono ? "is-mono" : ""}`);
-      table.style.gridTemplateColumns = out.cols.map(() => "max-content").join(" ");
+      table.style.gridTemplateColumns = out.cols.map(() => "minmax(0, max-content)").join(" ");
       body.append(table);
       const head = el("div", "t-tr t-th");
       out.cols.forEach((c) => head.append(el("span", "t-td", c)));
@@ -403,7 +407,10 @@ export function createConsole(root, sessions, { motion = true, autostart = true 
       body.append(line);
       body.scrollTop = body.scrollHeight;
       await sleep(3600, token);
-      if (token === run) select((i + 1) % sessions.length, false);
+      if (token !== run) return;
+      // Each session takes one turn, then the console rests: nothing loops forever.
+      if (autoTurns < sessions.length - 1) { autoTurns++; select((i + 1) % sessions.length, false); }
+      else { idle = true; emit(); }
     } catch (err) {
       if (err.message !== "cancelled") console.error(err);
     }
@@ -412,8 +419,10 @@ export function createConsole(root, sessions, { motion = true, autostart = true 
   function select(i, byUser) {
     if (typeof i === "string") i = byId.get(i) ?? 0;
     run++;
-    clearTimeout(holdTimer);
+    if (byUser) autoTurns = 0;
+    idle = false;
     setTab(i);
+    emit();
     if (!motion) { if (!panels[i].childElementCount) renderComplete(i); return; }
     play(i, run);
   }
@@ -421,7 +430,7 @@ export function createConsole(root, sessions, { motion = true, autostart = true 
   /* ---- pause when offscreen or hidden ---------------------------------------------- */
   let inView = true;
   const updatePause = () => {
-    const shouldPause = !inView || document.hidden;
+    const shouldPause = userPaused || !inView || document.hidden;
     if (shouldPause === paused) return;
     paused = shouldPause;
     root.classList.toggle("is-paused", paused);
@@ -458,8 +467,7 @@ export function createConsole(root, sessions, { motion = true, autostart = true 
       if (on) select(i, false);
       else { panels.forEach((_, j) => renderComplete(j)); setTab(i); }
     },
-    pause() { inView = false; updatePause(); },
-    resume() { inView = true; updatePause(); },
+    setPaused(on) { userPaused = on; updatePause(); emit(); },
     destroy() { destroyed = true; run++; io.disconnect(); listeners.abort(); document.removeEventListener("visibilitychange", updatePause); },
   };
 }

@@ -11,11 +11,13 @@
   }
   root.classList.add("js");
   if (reduce) root.classList.add("reduce");
-  else {
-    // Hide the hero until app.js has set its intro state, with a safety net.
-    root.classList.add("pending");
-    setTimeout(function () { root.classList.remove("pending"); }, 3000);
-  }
+
+  // If the app or its content fails to load, fall back to the plain document:
+  // drop the overlay and the "js" class, which hides the controls that need it.
+  document.addEventListener("error", function (e) {
+    var t = e.target;
+    if (t && t.tagName === "SCRIPT" && /\/(app|content|console)\.js/.test(t.src || "")) root.classList.remove("is-booting", "js");
+  }, true);
 
   // The connect sequence plays once per device, and never on a slow or metered connection.
   var seen = false;

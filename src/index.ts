@@ -75,7 +75,9 @@ export default {
     }
 
     const path = url.pathname.replace(/\/+$/, "").toLowerCase() || "/";
-    const target = LINKS[path.slice(1)];
+    // Own keys only: "/constructor" must not resolve through Object.prototype.
+    const key = path.slice(1);
+    const target = Object.hasOwn(LINKS, key) ? LINKS[key] : undefined;
     if (target) return redirect(target, 302);
 
     if (VCARD_PATHS.has(path)) {

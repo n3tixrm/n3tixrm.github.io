@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ryan McDowell · Modern Workplace Architect</title>
-  <meta name="description" content="Ryan McDowell is a Microsoft 365 specialist and Modern Workplace Architect, and the founder of Netix Digital, a Microsoft-first, cybersecurity-led managed service provider for UK businesses.">
+  <meta name="description" content="Ryan McDowell: Modern Workplace Architect, Microsoft 365 specialist and founder of Netix Digital. Identity, endpoints and observability, secure by design.">
   <link rel="canonical" href="https://mcdowell.dev/">
   <meta name="theme-color" content="#1A0D24">
   <meta name="color-scheme" content="dark">
@@ -29,6 +29,8 @@
   <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="me" href="https://www.linkedin.com/in/rynm/">
+  <link rel="me" href="https://github.com/n3tixrm">
   <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -37,7 +39,6 @@
   <script src="/vendor/gsap-3.15.0.min.js" defer></script>
   <script src="/vendor/scrolltrigger-3.15.0.min.js" defer></script>
   <script src="/vendor/splittext-3.15.0.min.js" defer></script>
-  <script src="/vendor/lenis-1.3.26.min.js" defer></script>
   <script src="/app.js" type="module"></script>
 
   <script type="application/ld+json">
@@ -45,6 +46,8 @@
     "@context": "https://schema.org",
     "@type": "Person",
     "name": "Ryan McDowell",
+    "givenName": "Ryan",
+    "familyName": "McDowell",
     "url": "https://mcdowell.dev/",
     "image": "https://mcdowell.dev/brand/og.png",
     "jobTitle": "Modern Workplace Architect",
@@ -91,7 +94,7 @@
     </div>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <!-- 00 · Hero: the multi-session console -->
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="hero-head">
@@ -106,7 +109,7 @@
         </div>
       </div>
 
-      <div class="console is-endpoint" id="console" data-console data-session="pwsh" aria-label="Interactive console">
+      <div class="console is-endpoint" id="console" data-console data-session="pwsh" role="region" aria-label="Interactive console">
         <div class="console-bar">
           <div class="console-tabs" role="tablist" aria-label="Console sessions">
             <button class="tab is-endpoint is-active" role="tab" type="button" id="tab-pwsh" aria-controls="panel-pwsh" aria-selected="true" tabindex="0"><i aria-hidden="true"></i>pwsh</button>
@@ -115,7 +118,10 @@
             <button class="tab is-identity" role="tab" type="button" id="tab-graph" aria-controls="panel-graph" aria-selected="false" tabindex="-1"><i aria-hidden="true"></i>graph</button>
             <button class="tab is-observability" role="tab" type="button" id="tab-metrics" aria-controls="panel-metrics" aria-selected="false" tabindex="-1"><i aria-hidden="true"></i>metrics</button>
           </div>
-          <p class="console-status mono"><span class="status-dot" aria-hidden="true"></span>connected via <span data-edge="colo">the edge</span></p>
+          <div class="console-tools">
+            <p class="console-status mono"><span class="status-dot" aria-hidden="true"></span>connected via <span data-edge="colo">the edge</span></p>
+            <button class="console-pause mono" type="button" data-console-pause>Pause</button>
+          </div>
         </div>
         <div class="console-body">
           <div class="term mono" role="tabpanel" id="panel-pwsh" aria-labelledby="tab-pwsh" tabindex="0" data-render="console-fallback"></div>
@@ -218,7 +224,7 @@
         <kbd class="mono">Esc</kbd>
       </div>
       <ul class="palette-list" id="palette-list" role="listbox" aria-label="Commands" data-palette-list></ul>
-      <p class="palette-empty mono dim" hidden>No matching command.</p>
+      <p class="palette-empty mono dim" role="status" hidden>No matching command.</p>
     </div>
   </dialog>
 

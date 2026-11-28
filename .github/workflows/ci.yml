@@ -15,14 +15,16 @@ on:
 permissions:
   contents: read
 
+# Superseded pull-request runs are cancelled; runs that can deploy never are.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
     name: Type-check, test and build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,7 +35,7 @@ jobs:
       - run: npm run check
       - run: npm test
       - name: Bundle without deploying
-        run: npx wrangler deploy --dry-run --outdir dist
+        run: npx wrangler deploy --env="" --dry-run --outdir dist
 
   deploy:
     name: Deploy to Cloudflare (${{ github.event_name == 'workflow_dispatch' && inputs.target || 'production' }})
@@ -41,6 +43,7 @@ jobs:
     # Pushes to main deploy production; a manual run deploys the chosen target from any ref.
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'production' }}
       url: ${{ (github.event_name == 'workflow_dispatch' && inputs.target == 'preview') && 'https://mcdowell-dev-preview.netix.workers.dev' || 'https://mcdowell.dev' }}
@@ -67,4 +70,4 @@ jobs:
       - name: Deploy
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         run: |
-          if [ "$TARGET" = "preview" ]; then npm run deploy:preview; else npx wrangler deploy; fi
+          if [ "$TARGET" = "preview" ]; then npm run deploy:preview; else npm run deploy; fi
