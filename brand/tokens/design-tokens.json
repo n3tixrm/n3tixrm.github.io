@@ -1,0 +1,41 @@
+{
+  "brand": {
+    "coral": "#FF6B4A",
+    "aubergine": "#1A0D24",
+    "plum": "#513A64",
+    "mist": "#E6E1EA"
+  },
+  "dark": {
+    "bg": "#1A0D24",
+    "surface": "#24172E",
+    "surface-raised": "#30213B",
+    "text": "#F8F4F7",
+    "muted": "#BFB4C8",
+    "border": "#513A64",
+    "accent": "#FF6B4A",
+    "on-accent": "#1A0D24"
+  },
+  "light": {
+    "bg": "#F8F4F2",
+    "surface": "#FFFFFF",
+    "surface-raised": "#EFE8F0",
+    "text": "#1A0D24",
+    "muted": "#62536B",
+    "border": "#CFC3D4",
+    "accent": "#B93622",
+    "on-accent": "#FFFFFF"
+  },
+  "discipline": {
+    "endpoint": "#79A9FF",
+    "m365": "#C1A0FF",
+    "identity": "#72D8A7",
+    "observability": "#FFC078",
+    "automation": "#F4A1D1"
+  },
+  "status": {
+    "success": "#72D8A7",
+    "warning": "#FFC078",
+    "error": "#FF8D99",
+    "info": "#79A9FF"
+  }
+}
