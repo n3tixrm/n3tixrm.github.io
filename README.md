@@ -20,7 +20,7 @@ Links and contact-card details live in [`src/site.ts`](src/site.ts).
 
 ## Editing the words
 
-Everything the page says is in **[`public/content.js`](public/content.js)**: name and title, the statement, the tool stack (five discipline groups), the career path (grouped by employer, no dates), the links, the connect sequence, the command palette and the five console sessions in the hero. Edit that one file to change content; nothing in the styles or scripts needs to change.
+Everything the page says is in **[`public/content.js`](public/content.js)**: name, title and the hero's one-line proposition, the statement, the tool stack (five discipline groups), the career path (grouped by employer, no dates), the contact links and "what I can help with" list, the connect sequence, the command palette and the five console sessions in the hero. Edit that one file to change content; nothing in the styles or scripts needs to change.
 
 The same module is used twice:
 
@@ -41,16 +41,16 @@ The site is the "Systems" identity. The brand pack in **[`brand/`](brand/)** is 
 
 ## The front end
 
-- **Hero:** a multi-session console on a plum-bordered surface. Five shells (`pwsh`, `kql`, `gam`, `graph`, `metrics`) take turns: a command types itself, the result animates in (Format-List, tables, bars, a donut, timecharts, a JSON tree, a counter), then the next session gets the floor. Tabs are a proper `tablist` (click or arrow keys), squared with a discipline-coloured underline, and the results introduce Ryan.
+- **Hero:** the tagline, name and roles on one side, a one-line proposition and an "Open to consulting" link to the contact section on the other, above a multi-session console on a plum-bordered surface. Five shells (`pwsh`, `kql`, `gam`, `graph`, `metrics`) take turns: a command types itself, the result animates in (Format-List, tables, bars, a donut, timecharts, a JSON tree, a counter), then the next session gets the floor. Tabs are a proper `tablist` (click or arrow keys), squared, and the active tab's discipline-coloured underline doubles as the session's progress bar.
 - **About:** editorial two-column (index column, statement column), pinned with a word-by-word scrub reveal; highlighted words in coral.
 - **Stack:** an architectural ruled list, one row per discipline with a coloured edge rule, the tools as a slash-separated list and the one real figure on the right.
 - **Career path:** a thin timeline rule with diamond markers; the current employer's marker is coral.
-- **Contact:** "Open to consulting." with a coral primary action and understated secondary links, against a plum field carrying the monogram.
-- Also: a short, skippable connect sequence on the first visit of a session, a scroll progress rail, a ⌘K / Ctrl K / `/` command palette (which can also run a console session), a custom cursor on fine pointers, and a Conditional Access-styled 404.
+- **Contact:** "Open to consulting." with a short list of what a conversation is usually about, a coral primary action (a LinkedIn message) and understated secondary links, against a plum field carrying the monogram.
+- Also: a connect sequence of about a second that plays once per device (never on Save-Data or 2G/3G connections, skippable with any key), a scroll progress rail, a ⌘K / Ctrl K / `/` command palette (which can also run a console session), a small dot-and-ring cursor on fine pointers, a bottom-sheet menu on phones, and a Conditional Access-styled 404.
 
 It is plain HTML, CSS and JavaScript with two vendored libraries (GSAP and Lenis); there is no build step.
 
-- `prefers-reduced-motion` (or the footer's **Motion** toggle, stored in `localStorage`) turns off the connect sequence, smooth scrolling, scroll choreography, the cursor and all looping animation. The console shows every session completed; tabs still switch between them.
+- `prefers-reduced-motion` (or the footer's **Motion** toggle, stored in `localStorage`) turns off the connect sequence, smooth scrolling, scroll choreography, the cursor and all looping animation. The console shows every session completed; tabs still switch between them. The toggle applies live, without a reload: the scroll scenes are built inside one `gsap.context()` that is reverted and rebuilt.
 - Everything reads without JavaScript; JS only adds motion and the palette.
 - The console pauses when it is off screen or the tab is hidden, and the connect overlay has a timeout so it can never trap the page.
 

@@ -3,7 +3,7 @@
 // HTMLRewriter, so the page is complete and readable before any script runs,
 // and editing content.js changes both the page and the console.
 
-import { career, links, person, sessions, stack, statement } from "../public/content.js";
+import { career, contact, links, person, sessions, stack, statement } from "../public/content.js";
 
 const esc = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -14,6 +14,10 @@ const accent = (s: string): string =>
 
 function heroSub(): string {
   return `<strong>${esc(person.title)}</strong> · ${esc(person.subtitle)}`;
+}
+
+function heroLede(): string {
+  return accent(person.lede);
 }
 
 function statementText(): string {
@@ -31,9 +35,9 @@ function stackBlocks(): string {
       const tools = group.tools.map((t) => `<li>${esc(t)}</li>`).join("");
       const aside = group.figure
         ? `<p class="block-figure"><b>${esc(group.figure.value)}</b><span>${esc(group.figure.label)}</span></p>`
-        : `<p class="block-lead mono" aria-hidden="true">${esc(group.lead ?? "")}</p>`;
+        : "";
       const note = group.note ? `<p class="block-note">${esc(group.note)}</p>` : "";
-      return `<li class="block is-${group.colour}" data-block>
+      return `<li class="block is-${group.colour}${group.figure ? " has-figure" : ""}" data-block>
         <span class="block-rule" aria-hidden="true"></span>
         <p class="block-index mono">0${i + 1}</p>
         <div class="block-main">
@@ -62,7 +66,7 @@ function careerRail(): string {
         )
         .join("");
       const cta = employer.current && employer.href
-        ? `<a class="btn" href="${esc(employer.href)}" rel="noopener" data-magnetic data-cursor="Visit"><span>${esc(
+        ? `<a class="btn" href="${esc(employer.href)}" rel="noopener" data-magnetic><span>${esc(
             employer.href.replace(/^https?:\/\//, ""),
           )}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`
         : "";
@@ -82,11 +86,13 @@ function contactLinks(): string {
   return links
     .map(
       (l) =>
-        `<a class="btn ${l.primary ? "btn-accent" : ""}" href="${esc(l.href)}"${l.download ? " download" : ' rel="noopener"'} data-magnetic data-cursor="${esc(
-          l.cursor,
-        )}">${esc(l.label)}</a>`,
+        `<a class="btn${l.primary ? " btn-accent" : ""}" href="${esc(l.href)}"${l.download ? " download" : ' rel="noopener"'} data-magnetic>${esc(l.label)}</a>`,
     )
     .join("");
+}
+
+function contactHelp(): string {
+  return contact.help.map((item) => `<li>${esc(item)}</li>`).join("");
 }
 
 /** The first console session, completed, for readers without JavaScript. */
@@ -124,6 +130,9 @@ function consoleFallback(): string {
 
 export const RENDERERS: Record<string, () => string> = {
   "hero-sub": heroSub,
+  "hero-lede": heroLede,
+  "contact-text": () => esc(contact.text),
+  "contact-help": contactHelp,
   statement: statementText,
   "statement-foot": statementFoot,
   stack: stackBlocks,

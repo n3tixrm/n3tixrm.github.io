@@ -3,7 +3,7 @@
 // then the next session gets the floor. No dependencies; colours come from
 // CSS (the panel's `is-<colour>` class sets --c) so charts use currentColor.
 //
-// createConsole(root, sessions, { motion }) -> { select(id), pause(), resume(), destroy() }
+// createConsole(root, sessions, { motion }) -> { start(), select(id), setMotion(on), pause(), resume(), destroy() }
 
 const SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏";
 
@@ -23,7 +23,8 @@ const nextFrame = () => new Promise((r) => requestAnimationFrame(() => requestAn
 export function createConsole(root, sessions, { motion = true, autostart = true } = {}) {
   const tabs = Array.from(root.querySelectorAll("[role=tab]"));
   const panels = Array.from(root.querySelectorAll("[role=tabpanel]"));
-  const progress = root.querySelector("[data-console-progress]");
+  const titleEl = root.querySelector("[data-console-title]");
+  const listeners = new AbortController();
   const byId = new Map(sessions.map((s, i) => [s.id, i]));
 
   let active = -1;
@@ -53,19 +54,20 @@ export function createConsole(root, sessions, { motion = true, autostart = true 
       t.setAttribute("aria-selected", on ? "true" : "false");
       t.tabIndex = on ? 0 : -1;
       t.classList.toggle("is-active", on);
+      // The active tab's underline doubles as the session's progress bar.
+      t.style.setProperty("--p", on && motion ? "0" : "1");
     });
     panels.forEach((p, j) => { p.hidden = j !== i; });
     root.dataset.session = sessions[i].id;
     sessions.forEach((s) => root.classList.toggle(`is-${s.colour}`, s === sessions[i]));
-    if (progress) { progress.className = `console-progress is-${sessions[i].colour}`; progress.style.transform = "scaleX(0)"; }
+    if (titleEl) titleEl.textContent = sessions[i].title;
   }
   function setProgress(frac) {
-    if (!progress) return;
-    progress.style.transform = `scaleX(${Math.min(1, Math.max(0, frac))})`;
+    tabs[active]?.style.setProperty("--p", String(Math.min(1, Math.max(0, frac))));
   }
 
   tabs.forEach((t, i) => {
-    t.addEventListener("click", () => select(i, true));
+    t.addEventListener("click", () => select(i, true), { signal: listeners.signal });
     t.addEventListener("keydown", (e) => {
       const map = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
       if (!(e.key in map)) return;
@@ -73,7 +75,7 @@ export function createConsole(root, sessions, { motion = true, autostart = true 
       const j = (map[e.key] + tabs.length) % tabs.length;
       tabs[j].focus();
       select(j, true);
-    });
+    }, { signal: listeners.signal });
   });
 
   /* ---- rendering --------------------------------------------------------------- */
@@ -409,7 +411,6 @@ export function createConsole(root, sessions, { motion = true, autostart = true 
 
   function select(i, byUser) {
     if (typeof i === "string") i = byId.get(i) ?? 0;
-    if (i === active && byUser && motion) { /* restart the session from the top */ }
     run++;
     clearTimeout(holdTimer);
     setTab(i);
@@ -448,8 +449,17 @@ export function createConsole(root, sessions, { motion = true, autostart = true 
   return {
     start,
     select: (id) => { start(); select(id, true); },
+    // Switch between live playback and the completed, static transcript.
+    setMotion(on) {
+      motion = on;
+      run++;
+      if (!started) return;
+      const i = Math.max(0, active);
+      if (on) select(i, false);
+      else { panels.forEach((_, j) => renderComplete(j)); setTab(i); }
+    },
     pause() { inView = false; updatePause(); },
     resume() { inView = true; updatePause(); },
-    destroy() { destroyed = true; run++; io.disconnect(); document.removeEventListener("visibilitychange", updatePause); },
+    destroy() { destroyed = true; run++; io.disconnect(); listeners.abort(); document.removeEventListener("visibilitychange", updatePause); },
   };
 }

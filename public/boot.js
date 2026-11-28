@@ -17,11 +17,14 @@
     setTimeout(function () { root.classList.remove("pending"); }, 3000);
   }
 
+  // The connect sequence plays once per device, and never on a slow or metered connection.
   var seen = false;
-  try { seen = sessionStorage.getItem("booted") === "1"; } catch (e) {}
-  if (!reduce && !seen) {
+  try { seen = localStorage.getItem("booted") === "1"; } catch (e) {}
+  var conn = navigator.connection;
+  var slow = !!conn && (conn.saveData || /(^|-)(2g|3g)$/.test(conn.effectiveType || ""));
+  if (!reduce && !seen && !slow) {
     root.classList.add("is-booting");
     // Safety net: if the app fails to load, never leave the overlay up.
-    setTimeout(function () { root.classList.remove("is-booting"); }, 4500);
+    setTimeout(function () { root.classList.remove("is-booting"); }, 3000);
   }
 })();

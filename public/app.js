@@ -7,9 +7,13 @@ const root = document.documentElement;
 const q = (sel, el = document) => el.querySelector(sel);
 const qa = (sel, el = document) => Array.from(el.querySelectorAll(sel));
 const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
-const motion = !root.classList.contains("reduce");
+const coarsePointer = matchMedia("(pointer: coarse)").matches;
 const hasGsap = typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined";
 if (hasGsap) gsap.registerPlugin(ScrollTrigger, ...(typeof SplitText !== "undefined" ? [SplitText] : []));
+
+// Whether motion is on. boot.js set the initial value before first paint; the
+// footer toggle and the command palette flip it live through setMotion().
+let motion = !root.classList.contains("reduce");
 
 /* ---- Toast ----------------------------------------------------------------- */
 const toastEl = q(".toast");
@@ -22,24 +26,21 @@ function toast(message) {
   toastTimer = setTimeout(() => toastEl.classList.remove("on"), 2200);
 }
 
-/* ---- Motion preference ------------------------------------------------------ */
-qa("[data-motion-state]").forEach((el) => (el.textContent = motion ? "on" : "off"));
-function setMotion(on) {
-  try { localStorage.setItem("motion", on ? "on" : "off"); } catch {}
-  try { sessionStorage.setItem("booted", "1"); } catch {}
-  toast(on ? "Motion on" : "Motion off");
-  setTimeout(() => location.reload(), 350);
-}
-qa("[data-motion-toggle]").forEach((b) => b.addEventListener("click", () => setMotion(!motion)));
-root.classList.add(motion ? "motion-on" : "motion-off");
-
 /* ---- Smooth scroll (Lenis) --------------------------------------------------- */
 let lenis = null;
-if (motion && hasGsap && typeof Lenis !== "undefined" && finePointer) {
+const lenisTick = (t) => lenis?.raf(t * 1000);
+function startLenis() {
+  if (lenis || !(hasGsap && typeof Lenis !== "undefined" && finePointer)) return;
   lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 1, smoothWheel: true });
   lenis.on("scroll", ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.add(lenisTick);
   gsap.ticker.lagSmoothing(0);
+}
+function stopLenis() {
+  if (!lenis) return;
+  gsap.ticker.remove(lenisTick);
+  lenis.destroy();
+  lenis = null;
 }
 function scrollToTarget(target) {
   const el = typeof target === "string" ? q(target) : target;
@@ -88,20 +89,21 @@ function runBoot() {
     const finish = () => {
       if (done) return;
       done = true;
-      try { sessionStorage.setItem("booted", "1"); } catch {}
+      try { localStorage.setItem("booted", "1"); } catch {}
       window.removeEventListener("keydown", finish);
       boot.removeEventListener("click", finish);
       const out = () => { root.classList.remove("is-booting"); resolve(true); };
-      if (hasGsap) gsap.to(boot, { yPercent: -100, duration: 0.7, ease: "power4.inOut", onComplete: () => { out(); gsap.set(boot, { clearProps: "all" }); } });
+      if (hasGsap) gsap.to(boot, { yPercent: -100, duration: 0.55, ease: "power4.inOut", onComplete: () => { out(); gsap.set(boot, { clearProps: "all" }); } });
       else out();
     };
     window.addEventListener("keydown", finish);
     boot.addEventListener("click", finish);
 
-    const step = 0.22;
-    items.forEach((li, i) => setTimeout(() => li.classList.add("on"), 140 + i * step * 1000));
-    if (hasGsap) gsap.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: items.length * step + 0.3, ease: "power2.inOut" });
-    setTimeout(finish, items.length * step * 1000 + 700);
+    // About 1.2 seconds in all: quick enough to read as a handshake, not a wait.
+    const step = 0.12;
+    items.forEach((li, i) => setTimeout(() => li.classList.add("on"), 60 + i * step * 1000));
+    if (hasGsap) gsap.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: items.length * step + 0.2, ease: "power2.inOut" });
+    setTimeout(finish, items.length * step * 1000 + 450);
   });
 }
 
@@ -116,138 +118,188 @@ let consoleCtl = null;
 }
 
 /* ---- Hero intro ------------------------------------------------------------------- */
-const heroBits = [q(".hero-head"), q(".console"), q(".hero-tag")].filter(Boolean);
-if (motion && hasGsap && heroBits.length) {
-  gsap.set(q(".hero-head"), { opacity: 0, y: 18 });
-  gsap.set(q(".console"), { opacity: 0, y: 36, scale: 0.985 });
-  gsap.set(q(".hero-tag"), { opacity: 0, y: 10 });
+const heroBits = [q(".hero-head"), q(".console")].filter(Boolean);
+let introTl = null;
+if (motion && hasGsap && heroBits.length === 2) {
+  gsap.set(heroBits[0], { opacity: 0, y: 18 });
+  gsap.set(heroBits[1], { opacity: 0, y: 36, scale: 0.985 });
 }
 root.classList.remove("pending");
 
 async function heroIntro() {
-  if (!(motion && hasGsap && heroBits.length)) return;
-  const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-  tl.to(q(".hero-head"), { opacity: 1, y: 0, duration: 1 }, 0.05)
-    .to(q(".console"), { opacity: 1, y: 0, scale: 1, duration: 1.2 }, 0.2)
-    .to(q(".hero-tag"), { opacity: 1, y: 0, duration: 0.8 }, 0.7);
-  await tl.then();
+  if (!(motion && hasGsap && heroBits.length === 2)) return;
+  introTl = gsap.timeline({ defaults: { ease: "power4.out" } });
+  introTl.to(heroBits[0], { opacity: 1, y: 0, duration: 1 }, 0.05)
+    .to(heroBits[1], { opacity: 1, y: 0, scale: 1, duration: 1.2 }, 0.2);
+  await introTl.then();
 }
 
 /* ---- Scroll choreography -------------------------------------------------------- */
-function setupScroll() {
-  if (!hasGsap) return;
+// Everything scroll-driven is built inside one gsap.context(), so turning motion
+// off reverts it in a single call and turning it back on rebuilds it.
+let scrollCtx = null;
 
-  // Top bar tint, progress rail and active nav.
-  const top = q(".top");
-  if (top) ScrollTrigger.create({ start: 40, end: "max", onToggle: (self) => top.classList.toggle("is-scrolled", self.isActive) });
-  if (q(".progress span")) gsap.to(".progress span", { scaleX: 1, ease: "none", scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0.4 } });
-  qa("[data-nav]").forEach((link) => {
-    const section = q(link.getAttribute("href"));
-    if (!section) return;
-    ScrollTrigger.create({ trigger: section, start: "top 50%", end: "bottom 50%", onToggle: (self) => link.classList.toggle("is-active", self.isActive) });
-  });
-
-  if (!motion) return;
-
-  // Hero: the console recedes as you scroll away.
-  const hero = q(".hero");
-  if (hero) gsap.timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } })
-    .to(".console", { y: 60, scale: 0.97, opacity: 0.25, ease: "none" }, 0)
-    .to(".hero-head", { opacity: 0, y: -30, ease: "none" }, 0);
-  // The tagline sits below the console, so on tall (mobile) heroes it would still be
-  // visible when it reaches the header. Fade it on its own, before it gets there.
-  // fromTo, because the intro may still be fading the tagline in when this is created.
-  if (q(".hero-tag")) gsap.fromTo(".hero-tag", { opacity: 1 }, { opacity: 0, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".hero-tag", start: "top 75%", end: "top 40%", scrub: true } });
-
-  // Statement: pinned, words light up as you scroll; <em> words go coral.
-  const statement = q("[data-words]");
-  if (statement) {
-    const frag = document.createDocumentFragment();
-    const spans = [];
-    const addWords = (text, hot) => {
-      text.split(/(\s+)/).forEach((part) => {
-        if (!part) return;
-        if (/^\s+$/.test(part)) { frag.append(" "); return; }
-        const s = document.createElement("span");
-        s.className = "w";
-        s.textContent = part;
-        if (hot) s.dataset.hot = "";
-        frag.append(s);
-        spans.push(s);
-      });
+function buildScroll() {
+  if (!hasGsap || scrollCtx) return;
+  scrollCtx = gsap.context(() => {
+    // Top bar tint, progress rail and active nav: state, not decoration, so always on.
+    const top = q(".top");
+    if (top) ScrollTrigger.create({ start: 40, end: "max", onToggle: (self) => top.classList.toggle("is-scrolled", self.isActive) });
+    if (q(".progress span")) gsap.to(".progress span", { scaleX: 1, ease: "none", scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: motion ? 0.4 : true } });
+    // Active nav: the last section whose top has crossed mid-viewport. Measured live
+    // (through the pin spacer where a section is pinned), so pinning can't skew it.
+    const navItems = qa("[data-nav]").map((link) => ({ link, section: q(link.getAttribute("href")) })).filter((n) => n.section);
+    const updateNav = () => {
+      const mid = innerHeight / 2;
+      let current = null;
+      for (const n of navItems) {
+        const box = n.section.parentElement?.classList.contains("pin-spacer") ? n.section.parentElement : n.section;
+        if (box.getBoundingClientRect().top <= mid) current = n;
+      }
+      for (const n of navItems) {
+        const on = n === current;
+        n.link.classList.toggle("is-active", on);
+        if (on) n.link.setAttribute("aria-current", "true"); else n.link.removeAttribute("aria-current");
+      }
     };
-    statement.childNodes.forEach((node) => {
-      if (node.nodeType === Node.TEXT_NODE) addWords(node.textContent, false);
-      else addWords(node.textContent, node.tagName === "EM");
-    });
-    statement.replaceChildren(frag);
-    const ink = getComputedStyle(root).getPropertyValue("--text").trim();
-    const accent = getComputedStyle(root).getPropertyValue("--accent").trim();
-    const tl = gsap.timeline({ scrollTrigger: { trigger: ".statement", start: "top top", end: "+=120%", pin: true, scrub: 0.5, anticipatePin: 1 } });
-    tl.fromTo(".statement .section-label", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0);
-    spans.forEach((s, i) => tl.to(s, { color: "hot" in s.dataset ? accent : ink, duration: 0.6 }, 0.3 + i * 0.22));
-    tl.fromTo(".statement-foot", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.2 }, ">-0.4");
-    tl.to({}, { duration: 1 });
-  }
+    if (navItems.length) ScrollTrigger.create({ start: 0, end: "max", onUpdate: updateNav, onRefresh: updateNav });
 
-  // Line reveals for titles.
-  if (typeof SplitText !== "undefined") {
-    qa("[data-lines]").forEach((el) => {
-      if (el.closest(".hero")) return;
-      SplitText.create(el, {
-        type: "lines", mask: "lines", linesClass: "sl", autoSplit: true,
-        onSplit: (self) => gsap.from(self.lines, { yPercent: 110, duration: 1.1, ease: "power4.out", stagger: 0.09, scrollTrigger: { trigger: el, start: "top 88%", once: true } }),
+    if (!motion) return;
+
+    // Hero: the console recedes as you scroll away.
+    const hero = q(".hero");
+    if (hero) gsap.timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } })
+      .fromTo(".console", { y: 0, scale: 1, opacity: 1 }, { y: 60, scale: 0.97, opacity: 0.25, ease: "none", immediateRender: false }, 0)
+      .fromTo(".hero-head", { opacity: 1, y: 0 }, { opacity: 0, y: -30, ease: "none", immediateRender: false }, 0);
+
+    // Statement: pinned briefly while its words resolve; <em> words go coral.
+    const statement = q("[data-words]");
+    let restoreStatement = null;
+    if (statement) {
+      const original = Array.from(statement.childNodes).map((n) => n.cloneNode(true));
+      restoreStatement = () => statement.replaceChildren(...original);
+      const frag = document.createDocumentFragment();
+      const spans = [];
+      const addWords = (text, hot) => {
+        text.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.append(" "); return; }
+          const s = document.createElement("span");
+          s.className = "w";
+          s.textContent = part;
+          if (hot) s.dataset.hot = "";
+          frag.append(s);
+          spans.push(s);
+        });
+      };
+      statement.childNodes.forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) addWords(node.textContent, false);
+        else addWords(node.textContent, node.tagName === "EM");
       });
+      statement.replaceChildren(frag);
+      const ink = getComputedStyle(root).getPropertyValue("--text").trim();
+      const accent = getComputedStyle(root).getPropertyValue("--accent").trim();
+      const tl = gsap.timeline({ scrollTrigger: { trigger: ".statement", start: "top top", end: "+=70%", pin: true, scrub: 0.4, anticipatePin: 1 } });
+      spans.forEach((s, i) => tl.to(s, { color: "hot" in s.dataset ? accent : ink, duration: 0.6 }, i * 0.2));
+      tl.fromTo(".statement-foot", { opacity: 0.35, y: 16 }, { opacity: 1, y: 0, duration: 1 }, ">-0.6");
+      tl.to({}, { duration: 0.4 });
+    }
+
+    // Reveals play once on entry (the default toggleActions). They are not marked
+    // `once`, because a trigger that removes itself while others are still being
+    // created breaks a rebuild from a scrolled position (the motion toggle).
+    // Line reveals for titles.
+    if (typeof SplitText !== "undefined") {
+      qa("[data-lines]").forEach((el) => {
+        SplitText.create(el, {
+          type: "lines", mask: "lines", linesClass: "sl", autoSplit: true,
+          onSplit: (self) => gsap.from(self.lines, { yPercent: 110, duration: 1.1, ease: "power4.out", stagger: 0.09, scrollTrigger: { trigger: el, start: "top 88%" } }),
+        });
+      });
+    }
+
+    // Generic reveals.
+    qa("[data-reveal]").forEach((el) => {
+      gsap.from(el, { opacity: 0, y: 40, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
     });
-  }
+    qa(".section-intro, .contact-text, .contact-help, .contact-links").forEach((el) => {
+      gsap.from(el, { opacity: 0, y: 28, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 92%" } });
+    });
 
-  // Generic reveals.
-  qa("[data-reveal]").forEach((el) => {
-    gsap.from(el, { opacity: 0, y: 40, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%", once: true } });
+    // Stack: each row's discipline rule draws down, then its content settles in.
+    qa("[data-block]").forEach((block, i) => {
+      const tl = gsap.timeline({ scrollTrigger: { trigger: block, start: "top 90%" } });
+      tl.from(block, { opacity: 0, y: 20, duration: 0.9, ease: "power3.out", delay: i * 0.04 })
+        .from(qa(".block-rule", block), { scaleY: 0, duration: 0.7, ease: "power3.out" }, "<0.1")
+        .from(qa(".block-index, .block-main > *, .block-figure", block), { opacity: 0, y: 10, duration: 0.6, stagger: 0.06, ease: "power3.out" }, "<0.1")
+        .from(qa(".block-tools li", block), { opacity: 0, y: 6, duration: 0.5, stagger: 0.03, ease: "power3.out" }, "<0.15");
+    });
+
+    // Career rail draws as you pass.
+    const rail = q("[data-rail-line]");
+    if (rail) gsap.to(rail, { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".rail-wrap", start: "top 72%", end: "bottom 60%", scrub: true } });
+
+    // Contact title settles in as the section arrives; the plum field slides in behind it.
+    if (q(".contact-title")) gsap.from(".contact-title", { scale: 0.94, opacity: 0.2, transformOrigin: "left bottom", ease: "none", scrollTrigger: { trigger: ".contact", start: "top 90%", end: "top 30%", scrub: true } });
+    if (q(".contact-wedge")) gsap.from(".contact-wedge", { xPercent: 18, opacity: 0, ease: "none", scrollTrigger: { trigger: ".contact", start: "top 85%", end: "top 25%", scrub: true } });
+
+    return () => restoreStatement?.();
   });
-  qa(".section-intro, .contact-text, .contact-links").forEach((el) => {
-    gsap.from(el, { opacity: 0, y: 28, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 92%", once: true } });
-  });
-
-  // Stack: each row's discipline rule draws down, then its content settles in.
-  qa("[data-block]").forEach((block, i) => {
-    const tl = gsap.timeline({ scrollTrigger: { trigger: block, start: "top 90%", once: true } });
-    tl.from(block, { opacity: 0, y: 20, duration: 0.9, ease: "power3.out", delay: i * 0.04 })
-      .from(qa(".block-rule", block), { scaleY: 0, duration: 0.7, ease: "power3.out" }, "<0.1")
-      .from(qa(".block-index, .block-main > *, .block-figure, .block-lead", block), { opacity: 0, y: 10, duration: 0.6, stagger: 0.06, ease: "power3.out" }, "<0.1")
-      .from(qa(".block-tools li", block), { opacity: 0, y: 6, duration: 0.5, stagger: 0.03, ease: "power3.out" }, "<0.15");
-  });
-
-  // Career rail draws as you pass.
-  const rail = q("[data-rail-line]");
-  if (rail) gsap.to(rail, { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".rail-wrap", start: "top 72%", end: "bottom 60%", scrub: true } });
-
-  // Contact title settles in as the section arrives; the plum field slides in behind it.
-  if (q(".contact-title")) gsap.from(".contact-title", { scale: 0.94, opacity: 0.2, transformOrigin: "left bottom", ease: "none", scrollTrigger: { trigger: ".contact", start: "top 90%", end: "top 30%", scrub: true } });
-  if (q(".contact-wedge")) gsap.from(".contact-wedge", { xPercent: 18, opacity: 0, ease: "none", scrollTrigger: { trigger: ".contact", start: "top 85%", end: "top 25%", scrub: true } });
 }
 
+function teardownScroll() {
+  scrollCtx?.revert();
+  scrollCtx = null;
+  q(".top")?.classList.remove("is-scrolled");
+  qa("[data-nav]").forEach((link) => { link.classList.remove("is-active"); link.removeAttribute("aria-current"); });
+}
+
+/* ---- Motion preference ---------------------------------------------------------- */
+function reflectMotion() {
+  root.classList.toggle("reduce", !motion);
+  root.classList.toggle("motion-on", motion);
+  root.classList.toggle("motion-off", !motion);
+  qa("[data-motion-state]").forEach((el) => (el.textContent = motion ? "on" : "off"));
+  qa("[data-motion-toggle]").forEach((el) => el.setAttribute("aria-pressed", motion ? "true" : "false"));
+}
+function setMotion(on) {
+  if (on === motion) return;
+  motion = on;
+  try { localStorage.setItem("motion", on ? "on" : "off"); } catch {}
+  // Finish anything mid-flight so nothing is left half-animated.
+  introTl?.progress(1);
+  if (hasGsap) gsap.set("[data-magnetic]", { clearProps: "transform" });
+  teardownScroll();
+  reflectMotion();
+  if (on) startLenis(); else stopLenis();
+  buildScroll();
+  if (hasGsap) ScrollTrigger.refresh();
+  consoleCtl?.setMotion(on);
+  toast(on ? "Motion on" : "Motion off");
+}
+reflectMotion();
+qa("[data-motion-toggle]").forEach((b) => b.addEventListener("click", () => setMotion(!motion)));
+
 /* ---- Cursor & magnetic buttons -------------------------------------------------------- */
+// Listeners stay attached; they do nothing while motion is off (and the CSS hides the cursor).
 function setupPointer() {
-  if (!(motion && hasGsap && finePointer)) return;
+  if (!(hasGsap && finePointer)) return;
   const cursor = q(".cursor");
   if (cursor) {
     const dot = q(".cursor-dot", cursor);
     const ring = q(".cursor-ring", cursor);
-    const label = q("[data-cursor-label]", cursor);
     const dx = gsap.quickTo(dot, "x", { duration: 0.08, ease: "power3" });
     const dy = gsap.quickTo(dot, "y", { duration: 0.08, ease: "power3" });
     const rx = gsap.quickTo(ring, "x", { duration: 0.32, ease: "power3" });
     const ry = gsap.quickTo(ring, "y", { duration: 0.32, ease: "power3" });
     let shown = false;
     window.addEventListener("pointermove", (e) => {
+      if (!motion) return;
       if (!shown) { shown = true; root.classList.add("has-cursor"); gsap.set([dot, ring], { x: e.clientX, y: e.clientY }); }
       dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY);
     }, { passive: true });
     document.addEventListener("pointerover", (e) => {
-      const t = e.target.closest("a, button, [role=option], [role=tab], input");
-      cursor.classList.toggle("is-hover", !!t);
-      if (label) label.textContent = t?.dataset.cursor || (t ? (t.getAttribute("role") === "tab" ? "Run" : "Go") : "");
+      cursor.classList.toggle("is-hover", !!e.target.closest?.("a, button, [role=option], [role=tab], input"));
     });
     window.addEventListener("pointerdown", () => cursor.classList.add("is-down"));
     window.addEventListener("pointerup", () => cursor.classList.remove("is-down"));
@@ -259,11 +311,12 @@ function setupPointer() {
     const xTo = gsap.quickTo(el, "x", { duration: 0.5, ease: "power3" });
     const yTo = gsap.quickTo(el, "y", { duration: 0.5, ease: "power3" });
     el.addEventListener("pointermove", (e) => {
+      if (!motion) return;
       const r = el.getBoundingClientRect();
-      xTo((e.clientX - (r.left + r.width / 2)) * 0.32);
-      yTo((e.clientY - (r.top + r.height / 2)) * 0.32);
+      xTo((e.clientX - (r.left + r.width / 2)) * 0.24);
+      yTo((e.clientY - (r.top + r.height / 2)) * 0.24);
     });
-    el.addEventListener("pointerleave", () => gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.4)" }));
+    el.addEventListener("pointerleave", () => { if (motion) gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.4)" }); });
   });
 }
 
@@ -273,12 +326,21 @@ function setupPalette() {
   if (!dialog || typeof dialog.showModal !== "function") return;
   const input = q("[data-palette-input]", dialog);
   const list = q("[data-palette-list]", dialog);
+  const box = q(".palette-box", dialog);
   const empty = q(".palette-empty", dialog);
   const sessionColour = Object.fromEntries(SESSIONS.map((s) => [s.id, s.colour]));
 
-  const items = COMMANDS.map((c) => {
+  // Show the shortcut the visitor's keyboard actually has.
+  const apple = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
+  qa("[data-shortcut]").forEach((k) => (k.textContent = apple ? "⌘K" : "Ctrl K"));
+  // On touch screens the palette is a menu first: don't raise the keyboard until asked.
+  if (coarsePointer && box) { box.tabIndex = -1; box.setAttribute("autofocus", ""); }
+
+  const items = COMMANDS.map((c, i) => {
     const li = document.createElement("li");
+    li.id = `palette-option-${i}`;
     li.setAttribute("role", "option");
+    li.setAttribute("aria-selected", "false");
     li.dataset.cmd = c.cmd;
     if (c.arg) li.dataset.arg = c.arg;
     li.dataset.keys = c.keys || "";
@@ -289,13 +351,14 @@ function setupPalette() {
       mark.setAttribute("aria-hidden", "true");
       const id = document.createElement("span");
       id.className = "pal-id";
+      id.setAttribute("aria-hidden", "true");
       id.textContent = c.arg;
       li.append(mark, id);
     }
     const label = document.createElement("span");
     label.textContent = c.label;
     li.append(label);
-    if (c.kbd) { const k = document.createElement("kbd"); k.textContent = c.kbd; li.append(k); }
+    if (c.kbd) { const k = document.createElement("kbd"); k.setAttribute("aria-hidden", "true"); k.textContent = c.kbd; li.append(k); }
     list.append(li);
     return li;
   });
@@ -304,10 +367,12 @@ function setupPalette() {
   const visibleItems = () => items.filter((li) => !li.hidden);
   const setActive = (i) => {
     const vis = visibleItems();
-    if (!vis.length) return;
+    items.forEach((li) => { li.classList.remove("is-active"); li.setAttribute("aria-selected", "false"); });
+    if (!vis.length) { input.removeAttribute("aria-activedescendant"); return; }
     active = (i + vis.length) % vis.length;
-    items.forEach((li) => li.classList.remove("is-active"));
     vis[active].classList.add("is-active");
+    vis[active].setAttribute("aria-selected", "true");
+    input.setAttribute("aria-activedescendant", vis[active].id);
     vis[active].scrollIntoView({ block: "nearest" });
   };
   const filter = () => {
@@ -319,9 +384,18 @@ function setupPalette() {
     if (empty) empty.hidden = visibleItems().length > 0;
     setActive(0);
   };
-  const open = () => { if (dialog.open) return; lenis?.stop(); dialog.showModal(); input.value = ""; filter(); input.focus(); };
+  let opener = null;
+  const open = () => {
+    if (dialog.open) return;
+    opener = document.activeElement;
+    lenis?.stop();
+    input.value = "";
+    filter();
+    dialog.showModal();
+    if (!coarsePointer) input.focus();
+  };
   const close = () => { if (dialog.open) dialog.close(); };
-  dialog.addEventListener("close", () => lenis?.start());
+  dialog.addEventListener("close", () => { lenis?.start(); opener?.focus?.({ preventScroll: true }); opener = null; });
 
   const run = (li) => {
     const { cmd, arg } = li.dataset;
@@ -333,19 +407,21 @@ function setupPalette() {
       case "download": { const a = document.createElement("a"); a.href = arg; a.download = ""; document.body.append(a); a.click(); a.remove(); break; }
       case "copy": navigator.clipboard?.writeText(arg).then(() => toast("Link copied"), () => toast("Couldn't copy")); break;
       case "motion": setMotion(!motion); break;
-      case "replay": try { sessionStorage.removeItem("booted"); } catch {} location.reload(); break;
+      case "replay": try { localStorage.removeItem("booted"); } catch {} location.reload(); break;
     }
   };
 
   qa("[data-palette-open]").forEach((b) => b.addEventListener("click", open));
   window.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); dialog.open ? close() : open(); }
-    else if (e.key === "/" && !dialog.open && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || "")) { e.preventDefault(); open(); }
+    else if (e.key === "/" && !dialog.open && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") && !document.activeElement?.isContentEditable) { e.preventDefault(); open(); }
   });
   input.addEventListener("input", filter);
   input.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+    else if (e.key === "Home") { e.preventDefault(); setActive(0); }
+    else if (e.key === "End") { e.preventDefault(); setActive(visibleItems().length - 1); }
     else if (e.key === "Enter") { e.preventDefault(); const li = visibleItems()[active]; if (li) run(li); }
   });
   items.forEach((li) => {
@@ -359,12 +435,13 @@ function setupPalette() {
 (async () => {
   setupPalette();
   setupPointer();
+  if (motion) startLenis();
   await document.fonts?.ready;
-  setupScroll();
+  buildScroll();
   const booted = await runBoot();
   if (booted && lenis) lenis.scrollTo(0, { immediate: true });
   const intro = heroIntro();
-  setTimeout(() => consoleCtl?.start(), motion ? 500 : 0);
+  setTimeout(() => consoleCtl?.start(), motion ? 350 : 0);
   await intro;
   if (hasGsap) ScrollTrigger.refresh();
 })();
