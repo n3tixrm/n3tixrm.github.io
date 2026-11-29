@@ -20,11 +20,11 @@ Links and contact-card details live in [`src/site.ts`](src/site.ts).
 
 ## Editing the words
 
-Everything the page says is in **[`public/content.js`](public/content.js)**: name and title, the statement, the tool stack (five discipline groups), the career path (grouped by employer, no dates), the links, the connect sequence, the command palette and the five console sessions in the hero. Edit that one file to change content; nothing in the styles or scripts needs to change.
+Everything the page says is in **[`public/content.js`](public/content.js)**: name and title, the statement, the services, the tool stack (five discipline groups), the technology partners, the career path (grouped by employer, no dates), the links, the connect sequence, the command palette and the five console sessions in the hero. Edit that one file to change content; nothing in the styles or scripts needs to change.
 
 The same module is used twice:
 
-- The Worker imports it ([`src/render.ts`](src/render.ts)) and renders the stack, career path, statement, links and a completed first console session into the HTML on every request, so the page is complete and readable before any script runs (and for readers without JavaScript).
+- The Worker imports it ([`src/render.ts`](src/render.ts)) and renders the services, stack, technology partners, career path, statement, links and a completed first console session into the HTML on every request, so the page is complete and readable before any script runs (and for readers without JavaScript).
 - The browser imports it for the live console (`public/console.js`), the connect sequence and the command palette.
 
 A console session is a discipline colour, a prompt and a list of steps; each step is a command (an array of plain strings and `[tokenClass, text]` pairs for syntax highlighting) and an output (`lines`, `kv`, `table`, `bars`, `donut`, `timeseries`, `json` or `progress`). The output kinds are documented at the top of the sessions in `content.js`. Keep sample numbers obviously small; the only real figure on the site is the 35,000+ managed ChromeOS devices.
@@ -43,7 +43,9 @@ The site is the "Systems" identity. The brand pack in **[`brand/`](brand/)** is 
 
 - **Hero:** a multi-session console on a plum-bordered surface. Five shells (`pwsh`, `kql`, `gam`, `graph`, `metrics`) take turns: a command types itself, the result animates in (Format-List, tables, bars, a donut, timecharts, a JSON tree, a counter), then the next session gets the floor. Tabs are a proper `tablist` (click or arrow keys), squared with a discipline-coloured underline, and the results introduce Ryan.
 - **About:** editorial two-column (index column, statement column), pinned with a word-by-word scrub reveal; highlighted words in coral.
-- **Stack:** an architectural ruled list, one row per discipline with a coloured edge rule, the tools as a slash-separated list and the one real figure on the right.
+- **Services:** six ruled cards, one per specialism, each with a short top rule in its colour.
+- **Stack:** an architectural ruled list, one row per discipline with a coloured edge rule, the tools as a slash-separated list and the one real figure on the right. Beneath it, the technology partners as a ruled two-column index.
+- **Large portrait screens:** on a rotated monitor or wall display (portrait, at least 900px wide and 1200px tall) type and spacing follow the viewport height, the hero fills the first screen with the tagline set large under the console, and sections stack in one column.
 - **Career path:** a thin timeline rule with diamond markers; the current employer's marker is coral.
 - **Contact:** "Open to consulting." with a coral primary action and understated secondary links, against a plum field carrying the monogram.
 - Also: a connect sequence of about a second that plays once per device (never on Save-Data or 2G/3G connections, skippable with any key), a scroll progress rail, a ⌘K / Ctrl K / `/` command palette (which can also run a console session), a small dot-and-ring cursor on fine pointers, a bottom-sheet menu on phones, and a Conditional Access-styled 404.
@@ -63,7 +65,7 @@ brand/             the Systems brand pack: rules, tokens, logos, icons, social i
 public/            static site, deployed as-is
   index.html       the page (sections marked data-render are filled by the Worker)
   404.html         "Access blocked": a Conditional Access-style not-found page
-  content.js       ALL the words: person, statement, stack, career, links, boot lines, palette, console sessions
+  content.js       ALL the words: person, statement, services, stack, partners, career, links, boot lines, palette, console sessions
   console.js       the multi-session console engine (typing, renderers, charts, tabs)
   styles.css       design tokens, layout, section styles, reduced-motion rules
   boot.js          runs before first paint: motion preference and connect-overlay flag

@@ -6,7 +6,7 @@ export const SITE = {
   name: { given: "Ryan", family: "McDowell" },
   title: "Modern Workplace Architect",
   org: "Netix Digital",
-  note: "Microsoft 365 specialist. Founder of Netix Digital.",
+  note: "Modern workplace and cyber security solutions architect. Microsoft first. Founder of Netix Digital.",
 } as const;
 
 /** Short links: mcdowell.dev/<key> redirects to the target. */

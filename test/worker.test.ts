@@ -39,6 +39,12 @@ describe("homepage", () => {
     expect(html).toContain("Microsoft Intune");
     expect(html).toContain("SentinelOne");
     expect(html).toContain("35,000+");
+    // Services: six specialisms. Technology partners: the vendors behind the stack.
+    expect(html.match(/<li class="service is-/g)?.length).toBe(6);
+    expect(html).toContain("Identity &amp; zero trust");
+    for (const vendor of ["Microsoft", "SentinelOne", "Datadog", "Palo Alto Networks", "Check Point", "NinjaOne", "Cloudflare", "GitHub", "Aikido Security"]) {
+      expect(html).toContain(`<h4 class="partner-name">${vendor}</h4>`);
+    }
     // Career path, grouped by employer, most recent first, no dates.
     expect(html.indexOf("Netix Digital</a></h3>")).toBeLessThan(html.indexOf("NEXT Retail</h3>"));
     expect(html).toContain("Cyber Security Architect");

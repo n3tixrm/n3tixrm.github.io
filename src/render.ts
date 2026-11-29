@@ -3,7 +3,7 @@
 // HTMLRewriter, so the page is complete and readable before any script runs,
 // and editing content.js changes both the page and the console.
 
-import { career, links, person, sessions, stack, statement } from "../public/content.js";
+import { career, links, partners, person, services, sessions, stack, statement } from "../public/content.js";
 
 const esc = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -44,6 +44,26 @@ function stackBlocks(): string {
         ${aside}
       </li>`;
     })
+    .join("");
+}
+
+/** Services: one ruled card per specialism, with a top rule in its colour. */
+function serviceCards(): string {
+  return services
+    .map(
+      (s, i) => `<li class="service is-${esc(s.colour)}" data-reveal>
+        <p class="service-index mono">0${i + 1}</p>
+        <h3 class="service-title">${esc(s.title)}</h3>
+        <p class="service-text">${esc(s.text)}</p>
+      </li>`,
+    )
+    .join("");
+}
+
+/** Technology partners: vendor name and what it is used for. */
+function partnerList(): string {
+  return partners
+    .map((p) => `<li class="partner"><h4 class="partner-name">${esc(p.name)}</h4><p class="partner-text">${esc(p.text)}</p></li>`)
     .join("");
 }
 
@@ -124,7 +144,9 @@ export const RENDERERS: Record<string, () => string> = {
   "hero-sub": heroSub,
   statement: statementText,
   "statement-foot": statementFoot,
+  services: serviceCards,
   stack: stackBlocks,
+  partners: partnerList,
   career: careerRail,
   links: contactLinks,
   "console-fallback": consoleFallback,

@@ -439,11 +439,30 @@ html.js:not(.reduce) .statement-text .w { color: var(--muted-2); }
 .block-note { margin-top: 8px; font-size: 14px; color: var(--muted); }
 .block-tools { list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 0; padding-top: 4px; }
 .block-tools li { font: 400 15px/1.5 var(--font-body); color: var(--text); white-space: nowrap; }
-.block-tools li + li::before { content: "/"; color: var(--muted-2); margin: 0 10px; }
+/* The divider trails each tool, so a wrapped line never starts with one. */
+.block-tools li:not(:last-child)::after { content: "/"; color: var(--muted-2); margin: 0 10px; }
 .block-figure, .block-lead { text-align: right; justify-self: end; }
 .block-figure b { display: block; font: 700 clamp(1.75rem, 3vw, 2.75rem)/1 var(--font-display); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
 .block-figure span { display: block; margin-top: 8px; font-size: 13px; color: var(--muted); }
 .block-lead { font: 500 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c); padding-top: 8px; }
+
+/* ---- Services: ruled cards, each with a short top rule in its colour ------------------ */
+.services { position: relative; z-index: 1; padding: clamp(80px, 10vw, 144px) 0; }
+.service-grid { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 3vw, 48px); margin-top: clamp(48px, 6vw, 80px); }
+.service { position: relative; padding: 28px 0 36px; border-top: 1px solid var(--border); }
+.service::before { content: ""; position: absolute; left: 0; top: -1px; width: 48px; height: 3px; background: var(--c); }
+.service-index { font-size: 12px; color: var(--muted-2); letter-spacing: 0.04em; }
+.service-title { margin-top: 14px; font: 600 clamp(1.25rem, 1.8vw, 1.5rem)/1.15 var(--font-display); letter-spacing: -0.03em; text-wrap: balance; }
+.service-text { margin-top: 12px; color: var(--muted); font-size: 1rem; line-height: 1.6; text-wrap: pretty; }
+
+/* ---- Technology partners: a ruled two-column index under the stack ---------------------- */
+.partners { margin-top: clamp(64px, 8vw, 112px); }
+.partners-title { font: 600 clamp(1.5rem, 2.4vw, 2rem)/1.1 var(--font-display); letter-spacing: -0.03em; }
+.partners-intro { margin-top: 12px; max-width: 30ch; color: var(--muted); font-size: 1rem; line-height: 1.6; }
+.partner-list { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 3vw, 48px); border-bottom: 1px solid var(--border); }
+.partner { padding: 18px 0 20px; border-top: 1px solid var(--border); }
+.partner-name { font: 600 1.0625rem/1.3 var(--font-display); letter-spacing: -0.02em; }
+.partner-text { margin-top: 4px; color: var(--muted); font-size: 0.9375rem; line-height: 1.55; text-wrap: pretty; }
 
 /* ---- Career path ----------------------------------------------------------------- */
 .career { position: relative; z-index: 1; padding: clamp(80px, 10vw, 144px) 0; }
@@ -579,11 +598,13 @@ html:not(.js) .rail-line i, html.reduce .rail-line i { transform: none; }
   .console-foot span:first-child { display: none; }
   .section-grid { grid-template-columns: 1fr; gap: 24px; }
   .statement-foot { grid-template-columns: 1fr; gap: 20px; }
+  .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .partners-intro { max-width: 54ch; }
   .block { grid-template-columns: 2.5rem minmax(0, 1fr); gap: 12px 16px; padding: 24px 0 24px 16px; }
   .block-main, .block-tools, .block-figure, .block-lead { grid-column: 2; }
   .block-figure, .block-lead { text-align: left; justify-self: start; }
   .block-lead { display: none; }
-  .block-tools li + li::before { margin: 0 8px; }
+  .block-tools li:not(:last-child)::after { margin: 0 8px; }
   .block-tools li { white-space: normal; }
   .footer-inner { grid-template-columns: 1fr; }
   .footer-inner > :last-child { justify-self: start; }
@@ -595,6 +616,78 @@ html:not(.js) .rail-line i, html.reduce .rail-line i { transform: none; }
 @media (orientation: portrait) {
   .hero { min-height: 0; }
   .console { height: clamp(440px, 58svh, 640px); }
+}
+/* Large portrait screens (a rotated monitor, a wall display, a big tablet): the
+   width alone would leave type small and the height empty, so sizes follow the
+   viewport height as well, the hero fills the first screen with the tagline set
+   large beneath the console, and sections stack in one column. */
+@media (orientation: portrait) and (min-width: 900px) and (min-height: 1200px) {
+  :root {
+    --max: 1920px;
+    --top-h: clamp(64px, 4.2vh, 112px);
+    --p-body: clamp(1.0625rem, 1.2vh, 2.5rem);
+    --p-small: clamp(0.8125rem, 0.85vh, 1.75rem);
+    --p-title: clamp(2.5rem, min(3.6vh, 6.4vw), 8.5rem);
+  }
+  .brand-mark { height: clamp(22px, 1.5vh, 38px); }
+  .brand-text, .top-nav a, .kbd-btn { font-size: clamp(0.9375rem, 0.95vh, 1.5rem); }
+  .top-nav a, .kbd-btn { min-height: clamp(44px, 2.8vh, 72px); padding-inline: clamp(12px, 0.9vh, 22px); }
+  .kbd-btn kbd, .status, .section-label, .block-index, .block-lead, .service-index, .footer { font-size: var(--p-small); }
+  .status { min-height: clamp(36px, 2.4vh, 60px); padding-inline: clamp(12px, 0.9vh, 22px); }
+
+  .hero { min-height: 100svh; grid-template-rows: auto auto minmax(0, 1fr); gap: clamp(24px, 2vh, 56px); padding-bottom: clamp(32px, 4vh, 112px); }
+  .hero-title { font-size: clamp(3.5rem, min(5vh, 7.6vw), 12rem); white-space: nowrap; }
+  .hero-sub { font-size: var(--p-body); max-width: none; text-wrap: balance; }
+  .console { height: clamp(520px, 54svh, 1500px); }
+  .tab { font-size: var(--p-small); min-height: clamp(48px, 3.2vh, 84px); padding-inline: clamp(16px, 1.1vh, 30px); }
+  .console-status, .console-pause, .console-foot { font-size: clamp(0.75rem, 0.78vh, 1.25rem); }
+  .term { font-size: clamp(0.875rem, 1.02vh, 2.25rem); padding: clamp(24px, 2vh, 56px); }
+  .t-kv-row.is-hero .t-kv-v { font-size: clamp(2rem, 3.4vh, 5.5rem); }
+  .t-stat-v { font-size: clamp(2.6rem, 4vh, 6.5rem); }
+  .t-bars { max-width: 44em; }
+  .t-bar { height: 1.05em; }
+  .t-chart { max-width: 50em; }
+  .t-chart-svg { height: 11.5em; }
+  .t-donut-svg { width: 10em; height: 10em; }
+  /* The tagline takes the rest of the first screen, set as a display line. */
+  .hero-tag { align-self: end; text-align: left; max-width: 12ch; font: 600 clamp(3rem, min(6.4vh, 11vw), 15rem)/0.98 var(--font-display); letter-spacing: -0.04em; color: var(--text); text-wrap: balance; }
+
+  .section-grid { grid-template-columns: 1fr; gap: clamp(24px, 2vh, 56px); }
+  .section-title { font-size: var(--p-title); max-width: 20ch; }
+  .section-intro, .statement-foot p, .role-text, .service-text, .contact-text, .partners-intro { font-size: var(--p-body); }
+  .section-intro, .partners-intro { max-width: 60ch; }
+  .statement-text { font-size: clamp(2.75rem, min(4.4vh, 7.6vw), 10.5rem); max-width: 20ch; }
+  .statement-foot { max-width: none; gap: clamp(32px, 3vh, 80px); }
+
+  .services, .career { padding-block: clamp(120px, 9vh, 260px); }
+  .stack { padding-block: clamp(140px, 10vh, 280px) clamp(120px, 9vh, 260px); }
+  .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .service { padding: clamp(28px, 2.2vh, 60px) 0 clamp(36px, 3vh, 80px); }
+  .service-title { font-size: clamp(1.5rem, 1.9vh, 3.25rem); }
+  .block { grid-template-columns: clamp(3.5rem, 4vh, 7rem) minmax(0, 5fr) minmax(0, 6fr); padding-block: clamp(28px, 2.4vh, 64px); }
+  .block-figure, .block-lead { grid-column: 3; text-align: left; justify-self: start; }
+  .block-lead { display: none; }
+  .block-title { font-size: clamp(1.5rem, 1.9vh, 3.25rem); }
+  .block-note { font-size: var(--p-small); }
+  .block-tools li { font-size: var(--p-body); }
+  .block-figure b { font-size: clamp(2.25rem, 3.2vh, 5.5rem); }
+  .block-figure span { font-size: var(--p-small); }
+  .partners-title, .employer-name { font-size: clamp(1.75rem, 2.3vh, 4rem); }
+  .partner { padding-block: clamp(18px, 1.5vh, 40px); }
+  .partner-name, .role-title { font-size: clamp(1.125rem, 1.35vh, 2.25rem); }
+  .partner-text { font-size: clamp(1rem, 1.1vh, 1.875rem); }
+  .roles { max-width: none; gap: clamp(20px, 1.6vh, 44px); }
+  .btn { min-height: clamp(48px, 3.2vh, 84px); padding-inline: clamp(22px, 1.6vh, 44px); font-size: clamp(0.9375rem, 1vh, 1.625rem); }
+
+  /* The plum field closes the page as a band, as it does on narrower screens. */
+  .contact { padding-top: clamp(120px, 9vh, 260px); padding-bottom: 0; }
+  .contact-inner { max-width: none; }
+  .contact-title { font-size: clamp(4.5rem, min(8vh, 15vw), 15rem); }
+  .contact-text { max-width: 40ch; }
+  .contact-wedge { position: relative; width: auto; height: clamp(240px, 22vh, 620px); margin-top: clamp(64px, 6vh, 180px); clip-path: polygon(0 32%, 100% 0, 100% 100%, 0 100%); }
+  .contact-wedge img { right: -4%; bottom: 10%; width: 40%; }
+  .footer { padding-block: clamp(28px, 2vh, 56px); }
+  .footer-brand img { height: clamp(16px, 1.1vh, 30px); }
 }
 @media (max-width: 599px) {
   .brand-text { display: none; }
@@ -611,6 +704,7 @@ html:not(.js) .rail-line i, html.reduce .rail-line i { transform: none; }
   .t-donut { gap: 18px; }
   .contact-title { font-size: clamp(2.5rem, 13.5vw, 4rem); }
   .contact-links .btn { flex: 1 1 calc(50% - 6px); }
+  .service-grid, .partner-list { grid-template-columns: 1fr; }
 }
 @media (max-width: 359px) {
   .hero-title { font-size: 2.375rem; }

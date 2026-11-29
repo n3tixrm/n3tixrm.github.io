@@ -1,6 +1,6 @@
 // mcdowell.dev: content module.
-// Everything the page says lives here: who Ryan is, the career path, the tool
-// stack, the links, and the five console sessions that play in the hero.
+// Everything the page says lives here: who Ryan is, the services, the tool
+// stack, the technology partners, the career path, the links, and the five console sessions that play in the hero.
 // Edit this file to change words; styles.css and app.js only decide how it looks
 // and moves. Keep it free of dates and of numbers that read as achievements:
 // the only real figure is the 35,000+ managed ChromeOS devices.
@@ -17,7 +17,7 @@
 export const person = {
   name: "Ryan McDowell",
   title: "Modern Workplace Architect",
-  subtitle: "Microsoft 365 Specialist · Founder & Director, Netix Digital", // shown after the title in the hero
+  subtitle: "Cyber Security Solutions Architect · Founder & Director, Netix Digital", // shown after the title in the hero
   tagline: "Possibility through technology.",
   availability: "Open to consulting",
   company: {
@@ -25,7 +25,7 @@ export const person = {
     url: "https://netix.digital",
     short: "/netix",
     description:
-      "A Microsoft-first, cybersecurity-led managed service provider for UK businesses: secure tenancy design, identity architecture, endpoint management, networking and ongoing support.",
+      "A Microsoft Partner and cyber security-led managed service provider for UK businesses: secure tenancy design, identity architecture, endpoint management, 24/7 security monitoring and compliance.",
   },
 };
 
@@ -39,12 +39,48 @@ export const links = [
 /* ---- Statement -------------------------------------------------------------- */
 // Words wrapped in *asterisks* are highlighted in coral.
 export const statement = {
-  text: "I build modern workplaces that are *secure by design*: Microsoft first, *Google* when it fits, and measured end to end.",
+  text: "I architect *Microsoft-first* workplaces and the cyber security around them: *secure by design* and measured end to end.",
   foot: [
-    "Microsoft 365 specialist and a qualified generalist across the suite, from Entra ID and Intune to Exchange Online, Teams and SharePoint. Equally at home in Google Workspace and ChromeOS at scale.",
-    "Founder & Director of Netix Digital, a Microsoft-first, cybersecurity-led managed service provider for UK businesses.",
+    "Solutions architecture across Microsoft 365, from Entra ID and Intune to Exchange Online, Teams and SharePoint, with Google Workspace and ChromeOS at scale where they fit.",
+    "Founder & Director of Netix Digital, a Microsoft Partner and cyber security-led managed service provider for UK businesses, where the same designs are run day to day.",
   ],
 };
+
+/* ---- Services (the specialist work, one card per discipline colour or coral) ---- */
+// The specialist end of what Netix Digital delivers: modern workplace and cyber
+// security architecture. Commodity work (cabling, CCTV, phones) stays off this site.
+export const services = [
+  {
+    colour: "m365",
+    title: "Microsoft 365 architecture",
+    text: "Tenancy design, licensing and migration across Exchange Online, Teams, SharePoint and Azure, built to be run rather than handed over.",
+  },
+  {
+    colour: "identity",
+    title: "Identity & zero trust",
+    text: "Entra ID, Conditional Access, multi-factor authentication and privileged access, so every sign-in is checked against who, what and where.",
+  },
+  {
+    colour: "endpoint",
+    title: "Endpoint engineering",
+    text: "Intune and Autopilot for Windows, ChromeOS at scale, and patching, encryption and compliance on every managed device.",
+  },
+  {
+    colour: "observability",
+    title: "Detection & response",
+    text: "Endpoint detection and response, identity threat detection, and logging and SIEM, with a staffed 24/7 security operations centre behind them.",
+  },
+  {
+    colour: "automation",
+    title: "Data protection & secure access",
+    text: "Data loss prevention, sensitivity labelling, email authentication, a secure work browser and SASE for home and hybrid working.",
+  },
+  {
+    colour: "accent",
+    title: "Compliance & governance",
+    text: "Cyber Essentials and Cyber Essentials Plus, ISO 27001 readiness, AI and data governance, and backup with restores that are tested.",
+  },
+];
 
 /* ---- Tool stack (one row per discipline) ------------------------------------ */
 export const stack = [
@@ -52,7 +88,7 @@ export const stack = [
     id: "endpoint",
     colour: "endpoint",
     title: "Endpoint & devices",
-    tools: ["Microsoft Intune", "Windows Autopilot", "ChromeOS", "Google Workspace", "Networking"],
+    tools: ["Microsoft Intune", "Windows Autopilot", "NinjaOne", "ChromeOS", "Google Workspace"],
     // The one real figure on the site.
     figure: { value: "35,000+", label: "managed ChromeOS devices" },
   },
@@ -68,23 +104,38 @@ export const stack = [
     id: "identity",
     colour: "identity",
     title: "Identity & security",
-    tools: ["Entra ID", "Conditional Access", "SSO", "Zero trust", "SentinelOne"],
+    tools: ["Entra ID", "Conditional Access", "Zero trust", "SentinelOne", "Prisma Browser", "Harmony SASE"],
     lead: "Entra",
   },
   {
     id: "observability",
     colour: "observability",
-    title: "Observability",
-    tools: ["Grafana", "Datadog", "Log Analytics", "KQL"],
-    lead: "Grafana",
+    title: "Observability & SIEM",
+    tools: ["Datadog", "Grafana", "Log Analytics", "KQL"],
+    lead: "Datadog",
   },
   {
     id: "automation",
     colour: "automation",
-    title: "Automation",
-    tools: ["PowerShell", "Microsoft Graph API", "Logic Apps"],
+    title: "Automation & secure delivery",
+    tools: ["PowerShell", "Microsoft Graph API", "Logic Apps", "GitHub", "Aikido Security", "Cloudflare"],
     lead: "pwsh",
   },
+];
+
+/* ---- Technology partners ----------------------------------------------------- */
+// The vendors behind the stack, as listed on netix.digital, plus GitHub and
+// Aikido Security. Networking hardware vendors are left off on purpose.
+export const partners = [
+  { name: "Microsoft", text: "Microsoft 365, Entra ID, Intune and Azure. Netix Digital is a Microsoft Partner." },
+  { name: "SentinelOne", text: "Endpoint detection and response, with threat hunting and forensics." },
+  { name: "Datadog", text: "Logging and SIEM: security events from every layer kept in one place." },
+  { name: "Palo Alto Networks", text: "Prisma Browser, the secure work browser, including on unmanaged devices." },
+  { name: "Check Point", text: "Harmony SASE for secure access, at home and in the office on one policy." },
+  { name: "NinjaOne", text: "Remote monitoring and management: patching, alerting and remote support." },
+  { name: "Cloudflare", text: "DNS, email authentication and the edge. This site runs on Workers." },
+  { name: "GitHub", text: "Source control, review and CI for infrastructure and automation as code." },
+  { name: "Aikido Security", text: "Code, dependency and cloud security scanning in the delivery pipeline." },
 ];
 
 /* ---- Career path (most recent first, grouped by employer, no dates) ---------- */
@@ -341,7 +392,8 @@ export const sessions = [
 export const commands = [
   { cmd: "goto", arg: "#top", keys: "home hero top console", label: "Go to top", kbd: "↵" },
   { cmd: "goto", arg: "#about", keys: "about statement", label: "Go to About" },
-  { cmd: "goto", arg: "#stack", keys: "stack tools skills intune entra grafana powershell", label: "Go to Stack" },
+  { cmd: "goto", arg: "#services", keys: "services architecture security zero trust compliance cyber essentials", label: "Go to Services" },
+  { cmd: "goto", arg: "#stack", keys: "stack tools skills partners vendors intune entra sentinelone datadog github aikido powershell", label: "Go to Stack" },
   { cmd: "goto", arg: "#career", keys: "career path experience next netix", label: "Go to Career path" },
   { cmd: "goto", arg: "#contact", keys: "contact talk consulting", label: "Go to Contact" },
   { cmd: "session", arg: "pwsh", keys: "pwsh powershell graph session console", label: "Run the pwsh session" },
