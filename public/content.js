@@ -18,8 +18,6 @@ export const person = {
   name: "Ryan McDowell",
   title: "Modern Workplace Architect",
   subtitle: "Microsoft 365 Specialist · Founder & Director, Netix Digital", // shown after the title in the hero
-  // The hero's one-line proposition. Words in *asterisks* are highlighted in coral.
-  lede: "I design, secure and run modern workplaces: *identity*, *endpoints* and the telemetry that proves they work.",
   tagline: "Possibility through technology.",
   availability: "Open to consulting",
   company: {
@@ -31,24 +29,12 @@ export const person = {
   },
 };
 
-// The first link is the primary action: the quickest way to start a conversation.
 export const links = [
-  { label: "Message me on LinkedIn", href: "/linkedin", primary: true },
-  { label: "Netix Digital", href: "https://netix.digital" },
+  { label: "LinkedIn", href: "/linkedin" },
   { label: "GitHub", href: "/github" },
-  { label: "Save contact card", href: "/ryan-mcdowell.vcf", download: true },
+  { label: "Netix Digital", href: "https://netix.digital" },
+  { label: "Contact card", href: "/ryan-mcdowell.vcf", download: true, primary: true },
 ];
-
-/* ---- Contact ---------------------------------------------------------------- */
-export const contact = {
-  text: "Planning a tenancy, rethinking identity, or want dashboards people actually look at? Let's talk.",
-  // What a conversation is usually about. Keep these to what the stack and career back up.
-  help: [
-    "Secure Microsoft 365 tenancy design and identity architecture",
-    "Endpoint management across Windows and ChromeOS estates",
-    "Observability and automation that take the manual work out",
-  ],
-};
 
 /* ---- Statement -------------------------------------------------------------- */
 // Words wrapped in *asterisks* are highlighted in coral.
@@ -67,7 +53,6 @@ export const stack = [
     colour: "endpoint",
     title: "Endpoint & devices",
     tools: ["Microsoft Intune", "Windows Autopilot", "ChromeOS", "Google Workspace", "Networking"],
-    note: "Windows and ChromeOS fleets, managed as one estate",
     // The one real figure on the site.
     figure: { value: "35,000+", label: "managed ChromeOS devices" },
   },
@@ -76,6 +61,7 @@ export const stack = [
     colour: "m365",
     title: "Microsoft 365 core",
     tools: ["Exchange Online", "Teams", "SharePoint", "Azure"],
+    lead: "M365",
     note: "Qualified generalist across the suite",
   },
   {
@@ -83,21 +69,21 @@ export const stack = [
     colour: "identity",
     title: "Identity & security",
     tools: ["Entra ID", "Conditional Access", "SSO", "Zero trust", "SentinelOne"],
-    note: "Zero trust, from sign-in to device",
+    lead: "Entra",
   },
   {
     id: "observability",
     colour: "observability",
     title: "Observability",
     tools: ["Grafana", "Datadog", "Log Analytics", "KQL"],
-    note: "Dashboards people actually look at",
+    lead: "Grafana",
   },
   {
     id: "automation",
     colour: "automation",
     title: "Automation",
     tools: ["PowerShell", "Microsoft Graph API", "Logic Apps"],
-    note: "Repeatable by script, not by hand",
+    lead: "pwsh",
   },
 ];
 
@@ -180,6 +166,7 @@ export const sessions = [
             ["DisplayName", "Ryan McDowell", "hero"],
             ["JobTitle", "Modern Workplace Architect"],
             ["CompanyName", "Netix Digital"],
+            ["Availability", "Open to consulting", "accent"],
           ],
         },
       },

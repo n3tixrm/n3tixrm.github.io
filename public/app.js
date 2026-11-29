@@ -183,8 +183,11 @@ function buildScroll() {
     if (hero) gsap.timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } })
       .fromTo(".console", { y: 0, scale: 1, opacity: 1 }, { y: 60, scale: 0.97, opacity: 0.25, ease: "none", immediateRender: false }, 0)
       .fromTo(".hero-head", { opacity: 1, y: 0 }, { opacity: 0, y: -30, ease: "none", immediateRender: false }, 0);
+    // The tagline sits below the console, so on tall (mobile) heroes it would still be
+    // visible when it reaches the header. Fade it on its own, before it gets there.
+    if (q(".hero-tag")) gsap.fromTo(".hero-tag", { opacity: 1 }, { opacity: 0, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".hero-tag", start: "top 75%", end: "top 40%", scrub: true } });
 
-    // Statement: pinned briefly while its words resolve; <em> words go coral.
+    // Statement: pinned while its words light up as you scroll; <em> words go coral.
     const statement = q("[data-words]");
     let restoreStatement = null;
     if (statement) {
@@ -213,10 +216,11 @@ function buildScroll() {
       const accent = getComputedStyle(root).getPropertyValue("--accent").trim();
       // The scroll distance of the pin is reserved in CSS (.statement's bottom margin),
       // so the layout is the same before and after this runs: no shift on deep links.
-      const tl = gsap.timeline({ scrollTrigger: { trigger: ".statement", start: "top top", end: "+=70%", pin: true, pinSpacing: false, scrub: 0.4, anticipatePin: 1 } });
-      spans.forEach((s, i) => tl.to(s, { color: "hot" in s.dataset ? accent : ink, duration: 0.6 }, i * 0.2));
-      tl.fromTo(".statement-foot", { opacity: 0.35, y: 16 }, { opacity: 1, y: 0, duration: 1 }, ">-0.6");
-      tl.to({}, { duration: 0.4 });
+      const tl = gsap.timeline({ scrollTrigger: { trigger: ".statement", start: "top top", end: "+=120%", pin: true, pinSpacing: false, scrub: 0.5, anticipatePin: 1 } });
+      tl.fromTo(".statement .section-label", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0);
+      spans.forEach((s, i) => tl.to(s, { color: "hot" in s.dataset ? accent : ink, duration: 0.6 }, 0.3 + i * 0.22));
+      tl.fromTo(".statement-foot", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.2 }, ">-0.4");
+      tl.to({}, { duration: 1 });
     }
 
     // Reveals play once on entry (the default toggleActions). They are not marked
@@ -236,7 +240,7 @@ function buildScroll() {
     qa("[data-reveal]").forEach((el) => {
       gsap.from(el, { opacity: 0, y: 40, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
     });
-    qa(".section-intro, .contact-text, .contact-help, .contact-links").forEach((el) => {
+    qa(".section-intro, .contact-text, .contact-links").forEach((el) => {
       gsap.from(el, { opacity: 0, y: 28, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 92%" } });
     });
 
@@ -245,7 +249,7 @@ function buildScroll() {
       const tl = gsap.timeline({ scrollTrigger: { trigger: block, start: "top 90%" } });
       tl.from(block, { opacity: 0, y: 20, duration: 0.9, ease: "power3.out", delay: i * 0.04 })
         .from(qa(".block-rule", block), { scaleY: 0, duration: 0.7, ease: "power3.out" }, "<0.1")
-        .from(qa(".block-index, .block-main > *, .block-figure", block), { opacity: 0, y: 10, duration: 0.6, stagger: 0.06, ease: "power3.out" }, "<0.1")
+        .from(qa(".block-index, .block-main > *, .block-figure, .block-lead", block), { opacity: 0, y: 10, duration: 0.6, stagger: 0.06, ease: "power3.out" }, "<0.1")
         .from(qa(".block-tools li", block), { opacity: 0, y: 6, duration: 0.5, stagger: 0.03, ease: "power3.out" }, "<0.15");
     });
 

@@ -24,7 +24,7 @@ const nextFrame = () => new Promise((r) => requestAnimationFrame(() => requestAn
 export function createConsole(root, sessions, { motion = true, autostart = true, onState = () => {} } = {}) {
   const tabs = Array.from(root.querySelectorAll("[role=tab]"));
   const panels = Array.from(root.querySelectorAll("[role=tabpanel]"));
-  const titleEl = root.querySelector("[data-console-title]");
+  const progress = root.querySelector("[data-console-progress]");
   const listeners = new AbortController();
   const byId = new Map(sessions.map((s, i) => [s.id, i]));
 
@@ -58,16 +58,15 @@ export function createConsole(root, sessions, { motion = true, autostart = true,
       t.setAttribute("aria-selected", on ? "true" : "false");
       t.tabIndex = on ? 0 : -1;
       t.classList.toggle("is-active", on);
-      // The active tab's underline doubles as the session's progress bar.
-      t.style.setProperty("--p", on && motion ? "0" : "1");
     });
     panels.forEach((p, j) => { p.hidden = j !== i; });
     root.dataset.session = sessions[i].id;
     sessions.forEach((s) => root.classList.toggle(`is-${s.colour}`, s === sessions[i]));
-    if (titleEl) titleEl.textContent = sessions[i].title;
+    if (progress) { progress.className = `console-progress is-${sessions[i].colour}`; progress.style.transform = "scaleX(0)"; }
   }
   function setProgress(frac) {
-    tabs[active]?.style.setProperty("--p", String(Math.min(1, Math.max(0, frac))));
+    if (!progress) return;
+    progress.style.transform = `scaleX(${Math.min(1, Math.max(0, frac))})`;
   }
 
   tabs.forEach((t, i) => {

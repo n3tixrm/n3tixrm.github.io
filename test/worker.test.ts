@@ -35,7 +35,7 @@ describe("homepage", () => {
   it("renders the content module into the page", async () => {
     const html = await (await get("/")).text();
     // Stack: five discipline rows with their tools and the one real figure.
-    expect(html.match(/<li class="block is-(endpoint|m365|identity|observability|automation)( has-figure)?"/g)?.length).toBe(5);
+    expect(html.match(/<li class="block is-(endpoint|m365|identity|observability|automation)"/g)?.length).toBe(5);
     expect(html).toContain("Microsoft Intune");
     expect(html).toContain("SentinelOne");
     expect(html).toContain("35,000+");
@@ -48,12 +48,6 @@ describe("homepage", () => {
     expect(html).toContain('href="/ryan-mcdowell.vcf" download');
     expect(html).toContain("Connect-MgGraph");
     expect(html).toContain('<span class="t-kv-v">Modern Workplace Architect</span>');
-    // The hero carries the proposition; the primary contact action is a conversation.
-    expect(html).toContain('<p class="hero-lede" data-render="hero-lede">I design, secure and run modern workplaces');
-    expect(html).toContain('<a class="btn btn-accent" href="/linkedin"');
-    expect(html.match(/<ul class="contact-help"[^>]*>(<li>[^<]+<\/li>){3}<\/ul>/)).not.toBeNull();
-    // "Open to consulting" is the status and the closing call to action, not console output.
-    expect(html).not.toContain("Availability");
     // Console tabs form a tablist, one per discipline.
     expect(html.match(/role="tab"/g)?.length).toBe(5);
     for (const d of ["endpoint", "m365", "automation", "identity", "observability"]) {

@@ -3,7 +3,7 @@
 // HTMLRewriter, so the page is complete and readable before any script runs,
 // and editing content.js changes both the page and the console.
 
-import { career, contact, links, person, sessions, stack, statement } from "../public/content.js";
+import { career, links, person, sessions, stack, statement } from "../public/content.js";
 
 const esc = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -14,10 +14,6 @@ const accent = (s: string): string =>
 
 function heroSub(): string {
   return `<strong>${esc(person.title)}</strong> · ${esc(person.subtitle)}`;
-}
-
-function heroLede(): string {
-  return accent(person.lede);
 }
 
 function statementText(): string {
@@ -35,9 +31,9 @@ function stackBlocks(): string {
       const tools = group.tools.map((t) => `<li>${esc(t)}</li>`).join("");
       const aside = group.figure
         ? `<p class="block-figure"><b>${esc(group.figure.value)}</b><span>${esc(group.figure.label)}</span></p>`
-        : "";
+        : `<p class="block-lead mono" aria-hidden="true">${esc(group.lead ?? "")}</p>`;
       const note = group.note ? `<p class="block-note">${esc(group.note)}</p>` : "";
-      return `<li class="block is-${group.colour}${group.figure ? " has-figure" : ""}" data-block>
+      return `<li class="block is-${group.colour}" data-block>
         <span class="block-rule" aria-hidden="true"></span>
         <p class="block-index mono">0${i + 1}</p>
         <div class="block-main">
@@ -91,10 +87,6 @@ function contactLinks(): string {
     .join("");
 }
 
-function contactHelp(): string {
-  return contact.help.map((item) => `<li>${esc(item)}</li>`).join("");
-}
-
 /** The first console session, completed, for readers without JavaScript. */
 function consoleFallback(): string {
   const session = sessions[0];
@@ -130,9 +122,6 @@ function consoleFallback(): string {
 
 export const RENDERERS: Record<string, () => string> = {
   "hero-sub": heroSub,
-  "hero-lede": heroLede,
-  "contact-text": () => esc(contact.text),
-  "contact-help": contactHelp,
   statement: statementText,
   "statement-foot": statementFoot,
   stack: stackBlocks,
