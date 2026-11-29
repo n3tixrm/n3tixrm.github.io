@@ -4,9 +4,9 @@
 export const SITE = {
   host: "mcdowell.dev",
   name: { given: "Ryan", family: "McDowell" },
-  title: "Modern Workplace Architect",
+  title: "Modern Workplace Solutions Architect",
   org: "Netix Digital",
-  note: "Modern workplace and cyber security solutions architect. Microsoft first. Founder of Netix Digital.",
+  note: "Modern workplace solutions architect, with cyber security architecture. Microsoft first. Founder of Netix Digital.",
 } as const;
 
 /** Short links: mcdowell.dev/<key> redirects to the target. */

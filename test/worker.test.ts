@@ -53,7 +53,7 @@ describe("homepage", () => {
     // Links and the completed first console session for readers without JavaScript.
     expect(html).toContain('href="/ryan-mcdowell.vcf" download');
     expect(html).toContain("Connect-MgGraph");
-    expect(html).toContain('<span class="t-kv-v">Modern Workplace Architect</span>');
+    expect(html).toContain('<span class="t-kv-v">Modern Workplace Solutions Architect</span>');
     // Console tabs form a tablist, one per discipline.
     expect(html.match(/role="tab"/g)?.length).toBe(5);
     for (const d of ["endpoint", "m365", "automation", "identity", "observability"]) {

@@ -1,6 +1,6 @@
 # mcdowell.dev
 
-The personal site of Ryan McDowell: Microsoft 365 specialist, Modern Workplace Architect and founder of [Netix Digital](https://netix.digital).
+The personal site of Ryan McDowell: Microsoft 365 specialist, Modern Workplace Solutions Architect and founder of [Netix Digital](https://netix.digital).
 
 It runs entirely on [Cloudflare Workers](https://developers.cloudflare.com/workers/). The pages are static files served with [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/), and a small Worker sits in front of them.
 

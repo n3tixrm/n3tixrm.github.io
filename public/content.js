@@ -16,8 +16,8 @@
 
 export const person = {
   name: "Ryan McDowell",
-  title: "Modern Workplace Architect",
-  subtitle: "Cyber Security Solutions Architect · Founder & Director, Netix Digital", // shown after the title in the hero
+  title: "Modern Workplace Solutions Architect",
+  subtitle: "Cyber Security Architecture · Founder & Director, Netix Digital", // shown after the title in the hero
   tagline: "Possibility through technology.",
   availability: "Open to consulting",
   company: {
@@ -215,7 +215,7 @@ export const sessions = [
           kind: "kv",
           rows: [
             ["DisplayName", "Ryan McDowell", "hero"],
-            ["JobTitle", "Modern Workplace Architect"],
+            ["JobTitle", "Modern Workplace Solutions Architect"],
             ["CompanyName", "Netix Digital"],
             ["Availability", "Open to consulting", "accent"],
           ],
