@@ -170,7 +170,11 @@ export const career = [
 /* ---- Personal projects ------------------------------------------------------- */
 // Things built outside the day job. Each card carries the project's own icon
 // (public/projects/<id>.svg), name, tagline and colours (.project.is-<id> in
-// styles.css), taken from the project's site.
+// styles.css), taken from the project's site. `build` and `stack` say how it is
+// made; F1 Observer's come from its own architecture page.
+export const projectsIntro =
+  "Side projects, all native to Cloudflare and built the same way as this site: at the edge, with no servers to look after.";
+
 export const projects = [
   {
     id: "pokehub",
@@ -178,6 +182,8 @@ export const projects = [
     tagline: "The Pokémon library",
     href: "https://pokehub.wiki",
     text: "A Pokémon library built for the kids: browse by collection, search any Pokémon and print colouring pages.",
+    build: "A SvelteKit app served from Cloudflare's edge. It installs to the home screen, and the whole library can be downloaded to work offline.",
+    stack: ["Cloudflare", "SvelteKit", "Installable", "Works offline"],
   },
   {
     id: "f1-observer",
@@ -185,6 +191,9 @@ export const projects = [
     tagline: "Race insights. Beyond the broadcast.",
     href: "https://f1.observer",
     text: "Independent motorsport intelligence: live timing, lap-by-lap telemetry, tyre strategy, replay and championship standings. Not affiliated with Formula 1 or its rights holders.",
+    build: "One Cloudflare Worker serves the React app, the JSON API and the background jobs. A single Durable Object holds the live data feed and sends what changed to every viewer over WebSockets each second. Finished sessions are fetched once, then served from D1 and R2.",
+    stack: ["Workers", "Durable Objects", "D1", "R2", "Queues", "Cron Triggers", "Access", "React"],
+    more: { label: "Architecture", href: "https://f1.observer/architecture" },
   },
 ];
 

@@ -55,6 +55,8 @@ describe("homepage", () => {
     expect(html).toContain('<img class="project-icon" src="/projects/f1-observer.svg"');
     expect(html).toContain('href="https://pokehub.wiki" rel="noopener"');
     expect(html).toContain('href="https://f1.observer" rel="noopener"');
+    expect(html).toContain('href="https://f1.observer/architecture" rel="noopener"');
+    expect(html).toContain("<li>Durable Objects</li>");
     // Links and the completed first console session for readers without JavaScript.
     expect(html).toContain('href="/ryan-mcdowell.vcf" download');
     expect(html).toContain("Connect-MgGraph");

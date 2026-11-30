@@ -3,7 +3,7 @@
 // HTMLRewriter, so the page is complete and readable before any script runs,
 // and editing content.js changes both the page and the console.
 
-import { career, links, partners, person, projects, services, sessions, stack, statement } from "../public/content.js";
+import { career, links, partners, person, projects, projectsIntro, services, sessions, stack, statement } from "../public/content.js";
 
 const esc = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -112,9 +112,17 @@ function projectCards(): string {
         </div>
         <div class="project-body">
           <p class="project-text">${esc(p.text)}</p>
-          <a class="btn" href="${esc(p.href)}" rel="noopener" data-magnetic><span>${esc(
-            p.href.replace(/^https?:\/\//, ""),
-          )}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+          <div class="project-build">
+            <h4 class="project-sub mono">How it is built</h4>
+            <p>${esc(p.build)}</p>
+            <ul class="project-stack mono" aria-label="Built with">${p.stack.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+          </div>
+          <p class="project-links">
+            <a class="btn" href="${esc(p.href)}" rel="noopener" data-magnetic><span>${esc(
+              p.href.replace(/^https?:\/\//, ""),
+            )}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+            ${p.more ? `<a class="project-more" href="${esc(p.more.href)}" rel="noopener">${esc(p.more.label)}</a>` : ""}
+          </p>
         </div>
       </li>`,
     )
@@ -172,6 +180,7 @@ export const RENDERERS: Record<string, () => string> = {
   partners: partnerList,
   career: careerRail,
   projects: projectCards,
+  "projects-intro": () => esc(projectsIntro),
   links: contactLinks,
   "console-fallback": consoleFallback,
 };
