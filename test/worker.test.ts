@@ -51,6 +51,8 @@ describe("homepage", () => {
     expect(html).toContain("Workplace Technology Lead");
     expect(html).not.toMatch(/\b20[12]\d\s*[–—-]\s*(20[12]\d|present)/i);
     // Personal projects link out to their own sites.
+    expect(html).toContain('<img class="project-icon" src="/projects/pokehub.svg"');
+    expect(html).toContain('<img class="project-icon" src="/projects/f1-observer.svg"');
     expect(html).toContain('href="https://pokehub.wiki" rel="noopener"');
     expect(html).toContain('href="https://f1.observer" rel="noopener"');
     // Links and the completed first console session for readers without JavaScript.

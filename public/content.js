@@ -168,17 +168,23 @@ export const career = [
 ];
 
 /* ---- Personal projects ------------------------------------------------------- */
-// Things built outside the day job. Keep the descriptions to what is known.
+// Things built outside the day job. Each card carries the project's own icon
+// (public/projects/<id>.svg), name, tagline and colours (.project.is-<id> in
+// styles.css), taken from the project's site.
 export const projects = [
   {
-    name: "Pokehub",
+    id: "pokehub",
+    name: "Pokéhub",
+    tagline: "The Pokémon library",
     href: "https://pokehub.wiki",
-    text: "A Pokémon wiki, built for the kids.",
+    text: "A Pokémon library built for the kids: browse by collection, search any Pokémon and print colouring pages.",
   },
   {
+    id: "f1-observer",
     name: "F1 Observer",
+    tagline: "Race insights. Beyond the broadcast.",
     href: "https://f1.observer",
-    text: "A Formula 1 side project, for following the sport.",
+    text: "Independent motorsport intelligence: live timing, lap-by-lap telemetry, tyre strategy, replay and championship standings. Not affiliated with Formula 1 or its rights holders.",
   },
 ];
 

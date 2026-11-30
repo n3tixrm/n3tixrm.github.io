@@ -98,16 +98,24 @@ function careerRail(): string {
     .join("");
 }
 
-/** Personal projects: a name, a line about it and a link out. */
+/** Personal projects: a plate in the project's own branding, a line about it and a link out. */
 function projectCards(): string {
   return projects
     .map(
-      (p) => `<li class="project" data-reveal>
-        <h3 class="project-name">${esc(p.name)}</h3>
-        <p class="project-text">${esc(p.text)}</p>
-        <a class="btn" href="${esc(p.href)}" rel="noopener" data-magnetic><span>${esc(
-          p.href.replace(/^https?:\/\//, ""),
-        )}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+      (p) => `<li class="project is-${esc(p.id)}" data-reveal>
+        <div class="project-plate">
+          <img class="project-icon" src="/projects/${esc(p.id)}.svg" alt="" width="64" height="64" loading="lazy" decoding="async">
+          <div>
+            <h3 class="project-name">${esc(p.name)}</h3>
+            <p class="project-tagline">${esc(p.tagline)}</p>
+          </div>
+        </div>
+        <div class="project-body">
+          <p class="project-text">${esc(p.text)}</p>
+          <a class="btn" href="${esc(p.href)}" rel="noopener" data-magnetic><span>${esc(
+            p.href.replace(/^https?:\/\//, ""),
+          )}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+        </div>
       </li>`,
     )
     .join("");
