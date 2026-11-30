@@ -1,6 +1,6 @@
 // mcdowell.dev: content module.
 // Everything the page says lives here: who Ryan is, the services, the tool
-// stack, the technology partners, the career path, the links, and the five console sessions that play in the hero.
+// stack, the technology partners, the career path, the personal projects, the links, and the five console sessions that play in the hero.
 // Edit this file to change words; styles.css and app.js only decide how it looks
 // and moves. Keep it free of dates and of numbers that read as achievements:
 // the only real figure is the 35,000+ managed ChromeOS devices.
@@ -164,6 +164,21 @@ export const career = [
         text: "Led modern workplace strategy at a major UK retailer: Microsoft 365 adoption, endpoint management and cloud identity at enterprise scale.",
       },
     ],
+  },
+];
+
+/* ---- Personal projects ------------------------------------------------------- */
+// Things built outside the day job. Keep the descriptions to what is known.
+export const projects = [
+  {
+    name: "Pokehub",
+    href: "https://pokehub.wiki",
+    text: "A Pokémon wiki, built for the kids.",
+  },
+  {
+    name: "F1 Observer",
+    href: "https://f1.observer",
+    text: "A Formula 1 side project, for following the sport.",
   },
 ];
 
@@ -395,6 +410,7 @@ export const commands = [
   { cmd: "goto", arg: "#services", keys: "services architecture security zero trust compliance cyber essentials", label: "Go to Services" },
   { cmd: "goto", arg: "#stack", keys: "stack tools skills partners vendors intune entra sentinelone datadog github aikido powershell", label: "Go to Stack" },
   { cmd: "goto", arg: "#career", keys: "career path experience next netix", label: "Go to Career path" },
+  { cmd: "goto", arg: "#projects", keys: "projects personal pokehub pokemon f1 observer formula", label: "Go to Projects" },
   { cmd: "goto", arg: "#contact", keys: "contact talk consulting", label: "Go to Contact" },
   { cmd: "session", arg: "pwsh", keys: "pwsh powershell graph session console", label: "Run the pwsh session" },
   { cmd: "session", arg: "kql", keys: "kql kusto log analytics session console", label: "Run the kql session" },
@@ -404,6 +420,8 @@ export const commands = [
   { cmd: "open", arg: "/linkedin", keys: "linkedin social", label: "Open LinkedIn", kbd: "↗" },
   { cmd: "open", arg: "/github", keys: "github code source", label: "Open GitHub", kbd: "↗" },
   { cmd: "open", arg: "https://netix.digital", keys: "netix website", label: "Open netix.digital", kbd: "↗" },
+  { cmd: "open", arg: "https://pokehub.wiki", keys: "pokehub pokemon wiki kids project", label: "Open pokehub.wiki", kbd: "↗" },
+  { cmd: "open", arg: "https://f1.observer", keys: "f1 observer formula one project", label: "Open f1.observer", kbd: "↗" },
   { cmd: "download", arg: "/ryan-mcdowell.vcf", keys: "vcard contact card save", label: "Download contact card", kbd: ".vcf" },
   { cmd: "copy", arg: "https://mcdowell.dev/", keys: "copy link url share", label: "Copy link to this page" },
   { cmd: "motion", keys: "motion animation reduce toggle", label: "Toggle motion" },

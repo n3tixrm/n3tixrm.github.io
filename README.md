@@ -20,7 +20,7 @@ Links and contact-card details live in [`src/site.ts`](src/site.ts).
 
 ## Editing the words
 
-Everything the page says is in **[`public/content.js`](public/content.js)**: name and title, the statement, the services, the tool stack (five discipline groups), the technology partners, the career path (grouped by employer, no dates), the links, the connect sequence, the command palette and the five console sessions in the hero. Edit that one file to change content; nothing in the styles or scripts needs to change.
+Everything the page says is in **[`public/content.js`](public/content.js)**: name and title, the statement, the services, the tool stack (five discipline groups), the technology partners, the career path (grouped by employer, no dates), the personal projects, the links, the connect sequence, the command palette and the five console sessions in the hero. Edit that one file to change content; nothing in the styles or scripts needs to change.
 
 The same module is used twice:
 

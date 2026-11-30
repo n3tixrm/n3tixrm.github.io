@@ -59,7 +59,7 @@
   </script>
 </head>
 <body>
-  <!-- Section prose, the services, the stack, the partners, the career path and the links are rendered by the
+  <!-- Section prose, the services, the stack, the partners, the career path, the projects and the links are rendered by the
        Worker from public/content.js into the [data-render] elements below. -->
   <a class="skip" href="#main">Skip to content</a>
   <div class="progress" aria-hidden="true"><span></span></div>
@@ -86,6 +86,7 @@
       <a href="#services" data-nav>Services</a>
       <a href="#stack" data-nav>Stack</a>
       <a href="#career" data-nav>Career</a>
+      <a href="#projects" data-nav>Projects</a>
       <a href="#contact" data-nav>Contact</a>
     </nav>
     <div class="top-right">
@@ -216,10 +217,23 @@
       </div>
     </section>
 
-    <!-- 05 · Contact -->
+    <!-- 05 · Personal projects -->
+    <section class="projects" id="projects" aria-labelledby="projects-title">
+      <div class="wrap section-grid">
+        <div class="section-aside">
+          <p class="section-label"><span class="label-n">05</span><span class="label-sep" aria-hidden="true">/</span>Projects</p>
+          <h2 class="section-title" id="projects-title" data-lines>Built in my <em>own time.</em></h2>
+        </div>
+        <ul class="project-grid" data-render="projects">
+          <li class="project"><h3 class="project-name">Pokehub</h3></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 06 · Contact -->
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <div class="wrap contact-inner">
-        <p class="section-label"><span class="label-n">05</span><span class="label-sep" aria-hidden="true">/</span>Contact</p>
+        <p class="section-label"><span class="label-n">06</span><span class="label-sep" aria-hidden="true">/</span>Contact</p>
         <h2 class="contact-title" id="contact-title" data-lines>Open to <em>consulting.</em></h2>
         <p class="contact-text">Designing a Microsoft 365 tenancy, tightening identity and access, or working towards Cyber Essentials or ISO 27001? Let's talk.</p>
         <div class="contact-links" data-render="links">

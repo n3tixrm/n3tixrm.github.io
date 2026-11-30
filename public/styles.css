@@ -484,6 +484,14 @@ html:not(.js) .rail-line i, html.reduce .rail-line i { transform: none; }
 .role-text { margin-top: 6px; color: var(--muted); font-size: 1rem; line-height: 1.6; }
 .employer .btn { margin-top: 24px; }
 
+/* ---- Personal projects: two ruled entries, each with a link out --------------------------- */
+.projects { position: relative; z-index: 1; padding: clamp(80px, 10vw, 144px) 0; border-top: 1px solid var(--border-soft); }
+.project-grid { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 3vw, 48px); }
+.project { padding: 24px 0 8px; border-top: 1px solid var(--border); }
+.project-name { font: 600 clamp(1.5rem, 2.4vw, 2rem)/1.1 var(--font-display); letter-spacing: -0.03em; }
+.project-text { margin-top: 10px; color: var(--muted); font-size: 1rem; line-height: 1.6; text-wrap: pretty; }
+.project .btn { margin-top: 20px; }
+
 /* ---- Buttons ----------------------------------------------------------------------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -632,6 +640,8 @@ html:not(.js) .rail-line i, html.reduce .rail-line i { transform: none; }
   .brand-mark { height: clamp(22px, 1.5vh, 38px); }
   .brand-text, .top-nav a, .kbd-btn { font-size: clamp(0.9375rem, 0.95vh, 1.5rem); }
   .top-nav a, .kbd-btn { min-height: clamp(44px, 2.8vh, 72px); padding-inline: clamp(12px, 0.9vh, 22px); }
+  .top-nav a { padding-inline: clamp(8px, 0.55vh, 22px); }
+  .top-nav a::after { left: clamp(8px, 0.55vh, 22px); right: clamp(8px, 0.55vh, 22px); }
   .kbd-btn kbd, .status, .section-label, .block-index, .block-lead, .service-index, .footer { font-size: var(--p-small); }
   .status { min-height: clamp(36px, 2.4vh, 60px); padding-inline: clamp(12px, 0.9vh, 22px); }
 
@@ -654,12 +664,12 @@ html:not(.js) .rail-line i, html.reduce .rail-line i { transform: none; }
 
   .section-grid { grid-template-columns: 1fr; gap: clamp(24px, 2vh, 56px); }
   .section-title { font-size: var(--p-title); max-width: 20ch; }
-  .section-intro, .statement-foot p, .role-text, .service-text, .contact-text, .partners-intro { font-size: var(--p-body); }
+  .section-intro, .statement-foot p, .role-text, .service-text, .project-text, .contact-text, .partners-intro { font-size: var(--p-body); }
   .section-intro, .partners-intro { max-width: 60ch; }
   .statement-text { font-size: clamp(2.75rem, min(4.4vh, 7.6vw), 10.5rem); max-width: 20ch; }
   .statement-foot { max-width: none; gap: clamp(32px, 3vh, 80px); }
 
-  .services, .career { padding-block: clamp(120px, 9vh, 260px); }
+  .services, .career, .projects { padding-block: clamp(120px, 9vh, 260px); }
   .stack { padding-block: clamp(140px, 10vh, 280px) clamp(120px, 9vh, 260px); }
   .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .service { padding: clamp(28px, 2.2vh, 60px) 0 clamp(36px, 3vh, 80px); }
@@ -672,7 +682,7 @@ html:not(.js) .rail-line i, html.reduce .rail-line i { transform: none; }
   .block-tools li { font-size: var(--p-body); }
   .block-figure b { font-size: clamp(2.25rem, 3.2vh, 5.5rem); }
   .block-figure span { font-size: var(--p-small); }
-  .partners-title, .employer-name { font-size: clamp(1.75rem, 2.3vh, 4rem); }
+  .partners-title, .employer-name, .project-name { font-size: clamp(1.75rem, 2.3vh, 4rem); }
   .partner { padding-block: clamp(18px, 1.5vh, 40px); }
   .partner-name, .role-title { font-size: clamp(1.125rem, 1.35vh, 2.25rem); }
   .partner-text { font-size: clamp(1rem, 1.1vh, 1.875rem); }
@@ -704,7 +714,8 @@ html:not(.js) .rail-line i, html.reduce .rail-line i { transform: none; }
   .t-donut { gap: 18px; }
   .contact-title { font-size: clamp(2.5rem, 13.5vw, 4rem); }
   .contact-links .btn { flex: 1 1 calc(50% - 6px); }
-  .service-grid, .partner-list { grid-template-columns: 1fr; }
+  .service-grid, .partner-list, .project-grid { grid-template-columns: 1fr; }
+  .project { padding-bottom: 28px; }
 }
 @media (max-width: 359px) {
   .hero-title { font-size: 2.375rem; }
