@@ -118,10 +118,10 @@ function projectCards(): string {
             <ul class="project-stack mono" aria-label="Built with">${p.stack.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
           </div>
           <p class="project-links">
-            <a class="btn" href="${esc(p.href)}" rel="noopener" data-magnetic><span>${esc(
+            <a class="btn" href="${esc(p.href)}" target="_blank" rel="noopener" data-magnetic><span>${esc(
               p.href.replace(/^https?:\/\//, ""),
-            )}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-            ${p.more ? `<a class="project-more" href="${esc(p.more.href)}" rel="noopener">${esc(p.more.label)}</a>` : ""}
+            )}</span><span class="sr-only"> (opens in a new tab)</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+            ${p.more ? `<a class="project-more" href="${esc(p.more.href)}" target="_blank" rel="noopener">${esc(p.more.label)}<span class="sr-only"> (opens in a new tab)</span></a>` : ""}
           </p>
         </div>
       </li>`,
