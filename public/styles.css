@@ -444,6 +444,7 @@ html.js:not(.reduce) .statement-text .w { color: var(--muted-2); }
 .block-figure, .block-lead { text-align: right; justify-self: end; }
 .block-figure b { display: block; font: 700 clamp(1.75rem, 3vw, 2.75rem)/1 var(--font-display); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
 .block-figure span { display: block; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.block-figure p + p { margin-top: 20px; }
 .block-lead { font: 500 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c); padding-top: 8px; }
 
 /* ---- Services: ruled cards, each with a short top rule in its colour ------------------ */

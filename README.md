@@ -44,7 +44,7 @@ The site is the "Systems" identity. The brand pack in **[`brand/`](brand/)** is 
 - **Hero:** a multi-session console on a plum-bordered surface. Five shells (`pwsh`, `kql`, `gam`, `graph`, `metrics`) take turns: a command types itself, the result animates in (Format-List, tables, bars, a donut, timecharts, a JSON tree, a counter), then the next session gets the floor. Tabs are a proper `tablist` (click or arrow keys), squared with a discipline-coloured underline, and the results introduce Ryan.
 - **About:** editorial two-column (index column, statement column), pinned with a word-by-word scrub reveal; highlighted words in coral.
 - **Services:** six ruled cards, one per specialism, each with a short top rule in its colour.
-- **Stack:** an architectural ruled list, one row per discipline with a coloured edge rule, the tools as a slash-separated list and the one real figure on the right. Beneath it, the technology partners as a ruled two-column index.
+- **Stack:** an architectural ruled list, one row per discipline with a coloured edge rule, the tools as a slash-separated list and the two real figures on the right. Beneath it, the technology partners as a ruled two-column index.
 - **Large portrait screens:** on a rotated monitor or wall display (portrait, at least 900px wide and 1200px tall) type and spacing follow the viewport height, the hero fills the first screen with the tagline set large under the console, and sections stack in one column.
 - **Career path:** a thin timeline rule with diamond markers; the current employer's marker is coral.
 - **Contact:** "Open to consulting." with a coral primary action and understated secondary links, against a plum field carrying the monogram.

@@ -34,11 +34,13 @@ describe("homepage", () => {
 
   it("renders the content module into the page", async () => {
     const html = await (await get("/")).text();
-    // Stack: five discipline rows with their tools and the one real figure.
+    // Stack: five discipline rows with their tools and the two real figures.
     expect(html.match(/<li class="block is-(endpoint|m365|identity|observability|automation)"/g)?.length).toBe(5);
     expect(html).toContain("Microsoft Intune");
     expect(html).toContain("SentinelOne");
     expect(html).toContain("35,000+");
+    expect(html).toContain("<b>10,000+</b><span>Intune-managed devices</span>");
+    expect(html).toContain("<li>Windows 365</li>");
     // Services: six specialisms. Technology partners: the vendors behind the stack.
     expect(html.match(/<li class="service is-/g)?.length).toBe(6);
     expect(html).toContain("Identity &amp; zero trust");

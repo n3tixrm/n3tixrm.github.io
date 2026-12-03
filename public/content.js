@@ -3,7 +3,8 @@
 // stack, the technology partners, the career path, the personal projects, the links, and the five console sessions that play in the hero.
 // Edit this file to change words; styles.css and app.js only decide how it looks
 // and moves. Keep it free of dates and of numbers that read as achievements:
-// the only real figure is the 35,000+ managed ChromeOS devices.
+// the only real figures are the 10,000+ Intune-managed devices and the 35,000+
+// managed ChromeOS devices.
 
 /* ---- Discipline colours (brand/tokens/brand.css; mapped by meaning) ---------- */
 // endpoint      → Endpoint & devices, the pwsh session      (endpoint blue)
@@ -41,7 +42,7 @@ export const links = [
 export const statement = {
   text: "I architect *Microsoft-first* workplaces and the cyber security around them: *secure by design* and measured end to end.",
   foot: [
-    "Solutions architecture across Microsoft 365, from Entra ID and Intune to Exchange Online, Teams and SharePoint, with Google Workspace and ChromeOS at scale where they fit.",
+    "Solutions architecture across Microsoft 365, from Entra ID and Intune to Exchange Online, Teams and SharePoint. Windows 365 specialist, deploying Cloud PCs on a Microsoft-hosted network or a private Azure virtual network, with Google Workspace and ChromeOS at scale where they fit.",
     "Founder & Director of Netix Digital, a Microsoft Partner and cyber security-led managed service provider for UK businesses, where the same designs are run day to day.",
   ],
 };
@@ -62,8 +63,8 @@ export const services = [
   },
   {
     colour: "endpoint",
-    title: "Endpoint engineering",
-    text: "Intune and Autopilot for Windows, ChromeOS at scale, and patching, encryption and compliance on every managed device.",
+    title: "Endpoint & Windows 365",
+    text: "Intune and Autopilot for Windows, and Windows 365 Cloud PCs deployed on a Microsoft-hosted network or into a private Azure virtual network. ChromeOS at scale, with patching, encryption and compliance on every managed device.",
   },
   {
     colour: "observability",
@@ -88,9 +89,12 @@ export const stack = [
     id: "endpoint",
     colour: "endpoint",
     title: "Endpoint & devices",
-    tools: ["Microsoft Intune", "Windows Autopilot", "NinjaOne", "ChromeOS", "Google Workspace"],
-    // The one real figure on the site.
-    figure: { value: "35,000+", label: "managed ChromeOS devices" },
+    tools: ["Microsoft Intune", "Windows Autopilot", "Windows 365", "NinjaOne", "ChromeOS", "Google Workspace"],
+    // The two real figures on the site.
+    figures: [
+      { value: "10,000+", label: "Intune-managed devices" },
+      { value: "35,000+", label: "managed ChromeOS devices" },
+    ],
   },
   {
     id: "m365",
@@ -127,7 +131,7 @@ export const stack = [
 // The vendors behind the stack, as listed on netix.digital, plus GitHub and
 // Aikido Security. Networking hardware vendors are left off on purpose.
 export const partners = [
-  { name: "Microsoft", text: "Microsoft 365, Entra ID, Intune and Azure. Netix Digital is a Microsoft Partner." },
+  { name: "Microsoft", text: "Microsoft 365, Windows 365, Entra ID, Intune and Azure. Netix Digital is a Microsoft Partner." },
   { name: "SentinelOne", text: "The Singularity platform: endpoint protection and EDR, identity threat detection, cloud security, AI SIEM and Purple AI, with threat hunting and forensics." },
   { name: "Datadog", text: "Observability, logging and SIEM: events from every layer kept in one place." },
   { name: "Palo Alto Networks", text: "Prisma Browser, the secure work browser, including on unmanaged devices." },
@@ -222,7 +226,8 @@ export const boot = [
      timeseries { kind, series: [{ name, data: [..] }], unit } small line chart
      json       { kind, data: {...} }                          expanding tree
      progress   { kind, steps: [string], final: string, stat: { value, label } }
-   Every number except the ChromeOS figure is sample data.
+   Every number except the ChromeOS figure is sample data (the two real figures
+   are the ChromeOS one here and the Intune one in the stack).
 */
 export const sessions = [
   {
@@ -422,7 +427,7 @@ export const sessions = [
 export const commands = [
   { cmd: "goto", arg: "#top", keys: "home hero top console", label: "Go to top", kbd: "↵" },
   { cmd: "goto", arg: "#about", keys: "about statement", label: "Go to About" },
-  { cmd: "goto", arg: "#services", keys: "services architecture security zero trust compliance cyber essentials", label: "Go to Services" },
+  { cmd: "goto", arg: "#services", keys: "services architecture security zero trust compliance cyber essentials windows 365 cloud pc", label: "Go to Services" },
   { cmd: "goto", arg: "#stack", keys: "stack tools skills partners vendors intune entra sentinelone singularity siem purple datadog github aikido powershell", label: "Go to Stack" },
   { cmd: "goto", arg: "#career", keys: "career path experience next netix", label: "Go to Career path" },
   { cmd: "goto", arg: "#projects", keys: "projects personal pokehub pokemon f1 observer formula", label: "Go to Projects" },

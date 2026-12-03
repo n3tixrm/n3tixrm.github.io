@@ -29,8 +29,8 @@ function stackBlocks(): string {
   return stack
     .map((group, i) => {
       const tools = group.tools.map((t) => `<li>${esc(t)}</li>`).join("");
-      const aside = group.figure
-        ? `<p class="block-figure"><b>${esc(group.figure.value)}</b><span>${esc(group.figure.label)}</span></p>`
+      const aside = group.figures
+        ? `<div class="block-figure">${group.figures.map((f) => `<p><b>${esc(f.value)}</b><span>${esc(f.label)}</span></p>`).join("")}</div>`
         : `<p class="block-lead mono" aria-hidden="true">${esc(group.lead ?? "")}</p>`;
       const note = group.note ? `<p class="block-note">${esc(group.note)}</p>` : "";
       return `<li class="block is-${group.colour}" data-block>
