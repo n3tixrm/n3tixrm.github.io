@@ -147,6 +147,15 @@ let consoleCtl = null;
 }
 
 /* ---- Scroll choreography -------------------------------------------------------- */
+// Top bar backing: on whenever the page is scrolled, from a plain scroll listener.
+// (A ScrollTrigger with an end point switches off again on reaching the very bottom
+// of the page, which left the bar transparent over the last section.)
+const topBar = q(".top");
+const syncTopBar = () => topBar?.classList.toggle("is-scrolled", scrollY > 40);
+addEventListener("scroll", syncTopBar, { passive: true });
+addEventListener("resize", syncTopBar, { passive: true });
+syncTopBar();
+
 // Everything scroll-driven is built inside one gsap.context(), so turning motion
 // off reverts it in a single call and turning it back on rebuilds it.
 let scrollCtx = null;
@@ -154,9 +163,7 @@ let scrollCtx = null;
 function buildScroll() {
   if (!hasGsap || scrollCtx) return;
   scrollCtx = gsap.context(() => {
-    // Top bar tint, progress rail and active nav: state, not decoration, so always on.
-    const top = q(".top");
-    if (top) ScrollTrigger.create({ start: 40, end: "max", onToggle: (self) => top.classList.toggle("is-scrolled", self.isActive) });
+    // Progress rail and active nav: state, not decoration, so always on.
     if (q(".progress span")) gsap.to(".progress span", { scaleX: 1, ease: "none", scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: motion ? 0.4 : true } });
     // Active nav: the last section whose top has crossed mid-viewport. Measured live
     // (through the pin spacer where a section is pinned), so pinning can't skew it.
@@ -268,7 +275,6 @@ function buildScroll() {
 function teardownScroll() {
   scrollCtx?.revert();
   scrollCtx = null;
-  q(".top")?.classList.remove("is-scrolled");
   qa("[data-nav]").forEach((link) => { link.classList.remove("is-active"); link.removeAttribute("aria-current"); });
 }
 
