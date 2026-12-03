@@ -58,7 +58,7 @@ export const services = [
   {
     colour: "identity",
     title: "Identity & zero trust",
-    text: "Entra ID, Conditional Access, multi-factor authentication and privileged access, so every sign-in is checked against who, what and where.",
+    text: "Entra ID, Conditional Access, multi-factor authentication and privileged access, so every sign-in is checked against who, what and where, with SentinelOne Singularity Identity watching the directory for misuse.",
   },
   {
     colour: "endpoint",
@@ -68,12 +68,12 @@ export const services = [
   {
     colour: "observability",
     title: "Detection & response",
-    text: "Endpoint detection and response, identity threat detection, and logging and SIEM, with a staffed 24/7 security operations centre behind them.",
+    text: "The SentinelOne Singularity platform end to end: endpoint detection and response, identity threat detection, AI SIEM for logging and investigation, and Purple AI for threat hunting, with a staffed 24/7 security operations centre behind them.",
   },
   {
     colour: "automation",
     title: "Data protection & secure access",
-    text: "Data loss prevention, sensitivity labelling, email authentication, a secure work browser and SASE for home and hybrid working.",
+    text: "Data loss prevention, sensitivity labelling, email authentication, a secure work browser and SASE for home and hybrid working, with SentinelOne Singularity Cloud Security over cloud workloads.",
   },
   {
     colour: "accent",
@@ -104,21 +104,21 @@ export const stack = [
     id: "identity",
     colour: "identity",
     title: "Identity & security",
-    tools: ["Entra ID", "Conditional Access", "Zero trust", "SentinelOne", "Prisma Browser", "Harmony SASE"],
+    tools: ["Entra ID", "Conditional Access", "Zero trust", "SentinelOne Singularity Endpoint", "Singularity Identity", "Singularity Cloud Security", "Prisma Browser", "Harmony SASE"],
     lead: "Entra",
   },
   {
     id: "observability",
     colour: "observability",
     title: "Observability & SIEM",
-    tools: ["Datadog", "Grafana", "Log Analytics", "KQL"],
+    tools: ["SentinelOne AI SIEM", "Purple AI", "Datadog", "Grafana", "Log Analytics", "KQL"],
     lead: "Datadog",
   },
   {
     id: "automation",
     colour: "automation",
     title: "Automation & secure delivery",
-    tools: ["PowerShell", "Microsoft Graph API", "Logic Apps", "GitHub", "Aikido Security", "Cloudflare"],
+    tools: ["PowerShell", "Microsoft Graph API", "Logic Apps", "Singularity Hyperautomation", "GitHub", "Aikido Security", "Cloudflare"],
     lead: "pwsh",
   },
 ];
@@ -128,8 +128,8 @@ export const stack = [
 // Aikido Security. Networking hardware vendors are left off on purpose.
 export const partners = [
   { name: "Microsoft", text: "Microsoft 365, Entra ID, Intune and Azure. Netix Digital is a Microsoft Partner." },
-  { name: "SentinelOne", text: "Endpoint detection and response, with threat hunting and forensics." },
-  { name: "Datadog", text: "Logging and SIEM: security events from every layer kept in one place." },
+  { name: "SentinelOne", text: "The Singularity platform: endpoint protection and EDR, identity threat detection, cloud security, AI SIEM and Purple AI, with threat hunting and forensics." },
+  { name: "Datadog", text: "Observability, logging and SIEM: events from every layer kept in one place." },
   { name: "Palo Alto Networks", text: "Prisma Browser, the secure work browser, including on unmanaged devices." },
   { name: "Check Point", text: "Harmony SASE for secure access, at home and in the office on one policy." },
   { name: "NinjaOne", text: "Remote monitoring and management: patching, alerting and remote support." },
@@ -423,7 +423,7 @@ export const commands = [
   { cmd: "goto", arg: "#top", keys: "home hero top console", label: "Go to top", kbd: "↵" },
   { cmd: "goto", arg: "#about", keys: "about statement", label: "Go to About" },
   { cmd: "goto", arg: "#services", keys: "services architecture security zero trust compliance cyber essentials", label: "Go to Services" },
-  { cmd: "goto", arg: "#stack", keys: "stack tools skills partners vendors intune entra sentinelone datadog github aikido powershell", label: "Go to Stack" },
+  { cmd: "goto", arg: "#stack", keys: "stack tools skills partners vendors intune entra sentinelone singularity siem purple datadog github aikido powershell", label: "Go to Stack" },
   { cmd: "goto", arg: "#career", keys: "career path experience next netix", label: "Go to Career path" },
   { cmd: "goto", arg: "#projects", keys: "projects personal pokehub pokemon f1 observer formula", label: "Go to Projects" },
   { cmd: "goto", arg: "#contact", keys: "contact talk consulting", label: "Go to Contact" },
